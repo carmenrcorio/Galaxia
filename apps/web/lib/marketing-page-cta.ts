@@ -10,10 +10,12 @@ export interface MarketingPageCta {
   href: Route | string;
 }
 
-export const WHY_GALAXIA_ATF_CTA: MarketingPageCta = {
+export const HOMEPAGE_ATF_CTA: MarketingPageCta = {
   label: "Run your free chart in 60 seconds",
   href: "/chart"
 };
+
+export const WHY_GALAXIA_ATF_CTA: MarketingPageCta = HOMEPAGE_ATF_CTA;
 
 export const GENERATIONS_ATF_CTA: MarketingPageCta = {
   label: "Add your family, free for 14 days",

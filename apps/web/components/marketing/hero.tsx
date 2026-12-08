@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { HOMEPAGE_ATF_CTA } from "../../lib/marketing-page-cta";
 import { HERO_HOW_IT_WORKS } from "../../lib/nav-links";
 import { HeroGraph } from "./hero-graph";
 import { QuickChartEntry } from "./quick-chart-entry";
@@ -7,10 +8,10 @@ import { QuickChartEntry } from "./quick-chart-entry";
  * Hero — outcome-led copy. The poetic kicker ("The night sky belongs to
  * everyone. Yours doesn't.") moved to WhySection on /why-galaxia so it is
  * not lost. Premise (chart-for-each-person + anti-horoscope defense) lives
- * in the copy block so a visitor can read it before scrolling. The only
- * in-hero CTA is "See how it works", which scrolls to #how. Log in and
- * Sign up live in the top nav. The free-chart gold button is gone; Quick
- * Chart mini-form still sits under the grid as the no-signup try-it entry.
+ * in the copy block so a visitor can read it before scrolling. Primary
+ * in-hero CTA is the gold /chart button (HOMEPAGE_ATF_CTA); "See how it
+ * works" scrolls to #how. Log in and Sign up live in the top nav. Quick
+ * Chart mini-form still sits under the grid as another no-signup entry.
  *
  * First-screen text (eyebrow, H1, ledes) is visible in the SSR HTML with no
  * .reveal and no .fade-in. Both of those classes start at opacity:0 —
@@ -37,6 +38,9 @@ export function Hero() {
             </p>
           </div>
           <div className="hero-cta-stack fade-in fade-in-delay-3">
+            <Link href={HOMEPAGE_ATF_CTA.href as never} className="btn-primary">
+              {HOMEPAGE_ATF_CTA.label}
+            </Link>
             <Link href={HERO_HOW_IT_WORKS.href as never} className="hero-scroll-cue">
               <span>{HERO_HOW_IT_WORKS.label}</span>
               <ArrowDown />

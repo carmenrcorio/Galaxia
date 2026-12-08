@@ -1,7 +1,10 @@
 "use client";
 
+import { track } from "@vercel/analytics/react";
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { HONEYPOT_FIELD } from "../../lib/bot-guard";
+import { FUNNEL_EVENTS } from "../../lib/funnel-analytics";
 import { MONTHS } from "../birth-fields";
 import { trackBlogClick } from "./blog-analytics";
 import { BLOG_ANALYTICS } from "../../lib/blog-index";
@@ -30,6 +33,14 @@ export function ChartReadingCapture({ slug }: { slug?: string } = {}) {
   const [status, setStatus] = useState<"idle" | "submitting" | "done">("idle");
   const [error, setError] = useState<string | null>(null);
   const [confirmation, setConfirmation] = useState(CHART_READING_CONFIRMATION);
+  const [honeypot, setHoneypot] = useState("");
+  const promptTracked = useRef(false);
+
+  useEffect(() => {
+    if (promptTracked.current) return;
+    promptTracked.current = true;
+    track(FUNNEL_EVENTS.blogChartPromptShown, slug ? { slug } : undefined);
+  }, [slug]);
 
   const daysInMonth = useMemo(() => {
     if (!month || !year) return 31;
@@ -50,7 +61,8 @@ export function ChartReadingCapture({ slug }: { slug?: string } = {}) {
           month: month ? Number(month) : undefined,
           day: day ? Number(day) : undefined,
           year: year ? Number(year) : undefined,
-          birthPlace
+          birthPlace,
+          [HONEYPOT_FIELD]: honeypot
         })
       });
       const body = (await response.json()) as { error?: string; message?: string };
@@ -59,6 +71,7 @@ export function ChartReadingCapture({ slug }: { slug?: string } = {}) {
         setStatus("idle");
         return;
       }
+      track(FUNNEL_EVENTS.blogChartSubmitted, slug ? { slug } : undefined);
       setConfirmation(body.message ?? CHART_READING_CONFIRMATION);
       setStatus("done");
     } catch {
@@ -78,6 +91,16 @@ export function ChartReadingCapture({ slug }: { slug?: string } = {}) {
   return (
     <section className="article-chart-reading" aria-labelledby="chart-reading-helper">
       <form onSubmit={submit} className="article-chart-reading-form">
+        <input
+          type="text"
+          name={HONEYPOT_FIELD}
+          value={honeypot}
+          onChange={(event) => setHoneypot(event.target.value)}
+          tabIndex={-1}
+          autoComplete="off"
+          aria-hidden="true"
+          style={{ position: "absolute", left: "-9999px", width: 1, height: 1, opacity: 0 }}
+        />
         <input
           className="field"
           type="email"

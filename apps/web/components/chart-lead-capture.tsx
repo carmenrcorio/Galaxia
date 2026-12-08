@@ -3,7 +3,7 @@
 import type { BirthFormInput } from "@galaxia/astro";
 import type { ChartLeadSource } from "../lib/chart-lead-upsert";
 import { track } from "@vercel/analytics/react";
-import { type FormEvent, useEffect, useState } from "react";
+import { type FormEvent, useEffect, useRef, useState } from "react";
 import { CHART_LEAD_CONFIRMATION } from "../lib/chart-lead";
 import { Spinner } from "./spinner";
 
@@ -23,11 +23,12 @@ export function ChartLeadCapture({
   const [confirmation, setConfirmation] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [dismissed, setDismissed] = useState(false);
+  const promptTracked = useRef(false);
 
   useEffect(() => {
-    if (!dismissed && !confirmation) {
-      track("email_prompt_shown", { source });
-    }
+    if (dismissed || confirmation || promptTracked.current) return;
+    promptTracked.current = true;
+    track("email_prompt_shown", { source });
   }, [confirmation, dismissed, source]);
 
   async function submit(event: FormEvent<HTMLFormElement>) {

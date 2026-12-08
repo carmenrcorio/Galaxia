@@ -14,6 +14,7 @@ import { emailOpenPixelUrl, newEmailTrackingId, recordEmailSend } from "../../..
 import { missingEnvMessage, publicEnv, getSiteUrlFromRequestOrigin } from "../../../../lib/env";
 import { privateEnv } from "../../../../lib/env.server";
 import { addToBlogChartReadingsAudience } from "../../../../lib/resend-blog-audience";
+import { HONEYPOT_FIELD, honeypotTripped } from "../../../../lib/bot-guard";
 
 export const runtime = "nodejs";
 
@@ -24,6 +25,7 @@ interface CaptureBody {
   day?: unknown;
   year?: unknown;
   birthPlace?: unknown;
+  [HONEYPOT_FIELD]?: unknown;
 }
 
 function asOptionalString(value: unknown): string | undefined {
@@ -45,6 +47,10 @@ export async function POST(req: Request) {
     body = (await req.json()) as CaptureBody;
   } catch {
     return NextResponse.json({ error: "Invalid request." }, { status: 400 });
+  }
+
+  if (honeypotTripped(body[HONEYPOT_FIELD])) {
+    return NextResponse.json({ ok: true, message: CHART_READING_CONFIRMATION });
   }
 
   const email = normalizeCaptureEmail(asOptionalString(body.email) ?? "");

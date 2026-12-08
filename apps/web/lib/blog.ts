@@ -1,5 +1,6 @@
 import "server-only";
 
+import { unstable_cache } from "next/cache";
 import { createClient } from "@supabase/supabase-js";
 import { parseInlineImages, type PostInlineImage } from "./blog-inline-images";
 import { applyCurlyQuotes } from "./curly-quotes";
@@ -278,7 +279,13 @@ function createPublicPostsClient() {
   });
 }
 
-export async function getPublishedPosts(): Promise<BlogPostListing[]> {
+/** Listing cache — index, sitemap, generateStaticParams. */
+const BLOG_LIST_REVALIDATE_SEC = 60;
+
+/** Full post body cache — keeps /[slug] TTFB low between ISR refreshes. */
+const BLOG_POST_REVALIDATE_SEC = 3600;
+
+async function loadPublishedPosts(): Promise<BlogPostListing[]> {
   const supabase = createPublicPostsClient();
   if (!supabase) return [];
   try {
@@ -289,6 +296,13 @@ export async function getPublishedPosts(): Promise<BlogPostListing[]> {
   } catch (error) {
     throw new Error(`getPublishedPosts: ${error instanceof Error ? error.message : String(error)}`);
   }
+}
+
+export async function getPublishedPosts(): Promise<BlogPostListing[]> {
+  return unstable_cache(loadPublishedPosts, ["blog-published-list"], {
+    revalidate: BLOG_LIST_REVALIDATE_SEC,
+    tags: ["blog-posts"]
+  })();
 }
 
 export async function getPublishedPostsByCategory(category: BlogCategorySlug): Promise<BlogPostListing[]> {
@@ -309,7 +323,7 @@ export async function getPublishedPostsByCategory(category: BlogCategorySlug): P
   }
 }
 
-export async function getPublishedPost(slug: string): Promise<BlogPost | null> {
+async function loadPublishedPost(slug: string): Promise<BlogPost | null> {
   const supabase = createPublicPostsClient();
   if (!supabase) return null;
   const run = (fields: string) =>
@@ -326,6 +340,13 @@ export async function getPublishedPost(slug: string): Promise<BlogPost | null> {
   }
   if (error) throw new Error(`getPublishedPost: ${error.message}`);
   return data ? toBlogPost(data as unknown as PostRow) : null;
+}
+
+export async function getPublishedPost(slug: string): Promise<BlogPost | null> {
+  return unstable_cache(() => loadPublishedPost(slug), ["blog-published-post", slug], {
+    revalidate: BLOG_POST_REVALIDATE_SEC,
+    tags: ["blog-posts", `blog-post-${slug}`]
+  })();
 }
 
 export function formatPostDate(iso: string): string {

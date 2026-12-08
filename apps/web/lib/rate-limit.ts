@@ -49,12 +49,30 @@ export function checkSlidingWindow(
  * Checks `key` against the shared in-memory window and records the request
  * if allowed. Returns true when the caller should be rejected (429).
  */
-export function isRateLimited(key: string, now: number = Date.now()): boolean {
+export interface RateLimitOptions {
+  windowMs?: number;
+  maxRequests?: number;
+}
+
+export function isRateLimited(
+  key: string,
+  now: number = Date.now(),
+  options?: RateLimitOptions
+): boolean {
   const existing = requestLog.get(key) ?? [];
-  const { allowed, timestamps } = checkSlidingWindow(existing, now);
+  const { allowed, timestamps } = checkSlidingWindow(
+    existing,
+    now,
+    options?.windowMs ?? RATE_LIMIT_WINDOW_MS,
+    options?.maxRequests ?? RATE_LIMIT_MAX_REQUESTS
+  );
   requestLog.set(key, timestamps);
   return !allowed;
 }
+
+/** Stricter cap for anonymous email-submit routes (chart lead, blog capture). */
+export const EMAIL_POST_RATE_LIMIT_WINDOW_MS = 60_000;
+export const EMAIL_POST_RATE_LIMIT_MAX = 12;
 
 /** Test-only: clears the shared store so specs don't bleed into each other. */
 export function __resetRateLimitStoreForTests(): void {

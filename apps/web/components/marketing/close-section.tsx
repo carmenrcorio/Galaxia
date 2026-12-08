@@ -1,13 +1,15 @@
 import Link from "next/link";
+import { HOMEPAGE_ATF_CTA } from "../../lib/marketing-page-cta";
 import { MARKETING_NAV_SIGNUP } from "../../lib/nav-links";
 
-/** Footer CTA — one final "Start 14 days free." No second email-capture box (the prior waitlist "Notify me" box here is gone; the product is live, not upcoming). */
+/** Footer CTA — chart first (no-signup try), then signup for people ready to build a galaxy. */
 export function CloseSection() {
   return (
     <section className="container close" id="join">
             <h2 className="close-h reveal">Your Life. Your People. <em>Your Galaxy.</em></h2>
-      <div className="close-cta reveal">
-        <Link href={MARKETING_NAV_SIGNUP.href as never} className="btn-primary">{MARKETING_NAV_SIGNUP.label}</Link>
+      <div className="close-cta reveal" style={{ display: "grid", gap: 12, justifyItems: "center" }}>
+        <Link href={HOMEPAGE_ATF_CTA.href as never} className="btn-primary">{HOMEPAGE_ATF_CTA.label}</Link>
+        <Link href={MARKETING_NAV_SIGNUP.href as never} className="pill-link">{MARKETING_NAV_SIGNUP.label}</Link>
       </div>
     </section>
   );

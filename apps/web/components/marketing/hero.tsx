@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { HOMEPAGE_ATF_CTA } from "../../lib/marketing-page-cta";
 import { HERO_HOW_IT_WORKS } from "../../lib/nav-links";
 import { HeroGraph } from "./hero-graph";
 import { QuickChartEntry } from "./quick-chart-entry";
@@ -37,6 +38,9 @@ export function Hero() {
             </p>
           </div>
           <div className="hero-cta-stack fade-in fade-in-delay-3">
+            <Link href={HOMEPAGE_ATF_CTA.href as never} className="btn-primary">
+              {HOMEPAGE_ATF_CTA.label}
+            </Link>
             <Link href={HERO_HOW_IT_WORKS.href as never} className="hero-scroll-cue">
               <span>{HERO_HOW_IT_WORKS.label}</span>
               <ArrowDown />

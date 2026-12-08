@@ -20,7 +20,14 @@ export function ArticleHero({
   if (trimmedUrl && trimmedAlt) {
     return (
       <figure className="article-hero">
-        <Image src={trimmedUrl} alt={trimmedAlt} width={1600} height={840} priority sizes="(max-width: 860px) 100vw, 860px" />
+        <Image
+          src={trimmedUrl}
+          alt={trimmedAlt}
+          width={1600}
+          height={840}
+          sizes="(max-width: 860px) 100vw, 860px"
+          fetchPriority="high"
+        />
         {trimmedCredit ? <figcaption className="article-hero-credit">{trimmedCredit}</figcaption> : null}
       </figure>
     );

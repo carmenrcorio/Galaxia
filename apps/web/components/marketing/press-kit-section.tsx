@@ -1,4 +1,5 @@
 import { GALAXIA_HELP_EMAIL } from "@galaxia/core";
+import { CAMPAIGN_ENTRY_URLS } from "../../lib/campaign-url";
 
 /**
  * Layer one press kit. Lead with outcome. Astrology is not the first word
@@ -40,8 +41,9 @@ export function PressKitSection() {
         <li className="reveal">
           <strong>How to try it.</strong>{" "}
           <span>
-            galaxiamea.com. Web today. A 14-day trial, then one honest monthly plan. No credit
-            card to start.
+            <a href={CAMPAIGN_ENTRY_URLS.chartLinkedIn}>galaxiamea.com/chart</a> for a free chart
+            with no signup, or galaxiamea.com to start a 14-day trial. One honest monthly plan after
+            that. No credit card to start.
           </span>
         </li>
       </ul>

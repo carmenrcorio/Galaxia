@@ -69,6 +69,21 @@ days of production use, not immediately after enabling the tab.
 INP exists only in field data. Do not look for it in the Lighthouse job
 summary or the HTML artifact.
 
+## Vercel dashboard actions (not in repo)
+
+These items from the Dec 2026 Vercel review cannot be fixed in source alone:
+
+1. **Bot Protection** — Project → Firewall → enable **Bot Protection**. The app
+   also rate-limits anonymous `POST` routes for chart compute and email capture
+   in `apps/web/middleware.ts`, and honeypot fields guard public email forms.
+2. **2FA on the Vercel team** — Account security prompt in the Vercel dashboard.
+3. **UTM on owned links** — use the tagged URLs in
+   `apps/web/lib/campaign-url.ts` (`CAMPAIGN_ENTRY_URLS`) for social posts and
+   newsletters so the Analytics **UTM Parameters** tab receives traffic.
+4. **Field speed acceptance** — after deploy, re-check Speed Insights for
+   desktop `/[slug]` (TTFB, LCP) and mobile `/chart` (INP) once more traffic
+   arrives; samples start very small on a young site.
+
 ## Core Web Vitals "good" thresholds (75th percentile)
 
 These are the Chrome / web.dev "good" thresholds, scored at the

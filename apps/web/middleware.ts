@@ -3,7 +3,12 @@ import { createServerClient } from "@supabase/ssr";
 import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
 import { publicEnv } from "./lib/env";
-import { getClientKeyFromHeaders, isRateLimited } from "./lib/rate-limit";
+import {
+  EMAIL_POST_RATE_LIMIT_MAX,
+  EMAIL_POST_RATE_LIMIT_WINDOW_MS,
+  getClientKeyFromHeaders,
+  isRateLimited
+} from "./lib/rate-limit";
 
 export async function middleware(request: NextRequest) {
   const path = request.nextUrl.pathname;
@@ -15,6 +20,20 @@ export async function middleware(request: NextRequest) {
   if (path === "/api/quick-chart" || path === "/api/quick-compare") {
     const key = getClientKeyFromHeaders(request.headers);
     if (isRateLimited(key)) {
+      return NextResponse.json({ error: "Too many requests" }, { status: 429 });
+    }
+    return NextResponse.next({ request });
+  }
+
+  const emailPostPaths = ["/api/chart-lead", "/api/chart-lead/newsletter-signup", "/api/blog/chart-reading-capture"];
+  if (request.method === "POST" && emailPostPaths.includes(path)) {
+    const key = `email-post:${getClientKeyFromHeaders(request.headers)}`;
+    if (
+      isRateLimited(key, Date.now(), {
+        windowMs: EMAIL_POST_RATE_LIMIT_WINDOW_MS,
+        maxRequests: EMAIL_POST_RATE_LIMIT_MAX
+      })
+    ) {
       return NextResponse.json({ error: "Too many requests" }, { status: 429 });
     }
     return NextResponse.next({ request });

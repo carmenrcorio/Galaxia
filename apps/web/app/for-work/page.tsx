@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { CosmicBackground } from "../../components/cosmic-background";
+import { CosmicBackground } from "../../components/cosmic-background-lazy";
 import {
   ForWorkClose,
   ForWorkGenerational,

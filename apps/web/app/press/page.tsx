@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { GALAXIA_HELP_EMAIL } from "@galaxia/core";
-import { CosmicBackground } from "../../components/cosmic-background";
+import { CosmicBackground } from "../../components/cosmic-background-lazy";
 import { CloseSection } from "../../components/marketing/close-section";
 import { MarketingNavShell } from "../../components/marketing/marketing-nav-shell";
 import { PressKitSection } from "../../components/marketing/press-kit-section";

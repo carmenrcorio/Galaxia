@@ -45,7 +45,13 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
   return buildPostMetadata(post);
 }
 
-export const revalidate = 60;
+/** ISR: rebuild at most hourly; `unstable_cache` in lib/blog.ts keeps TTFB low between refreshes. */
+export const revalidate = 3600;
+
+export async function generateStaticParams(): Promise<Params[]> {
+  const posts = await getPublishedPosts();
+  return posts.map((post) => ({ slug: post.slug }));
+}
 
 export default async function BlogPostPage({ params }: { params: Promise<Params> }) {
   const { slug } = await params;

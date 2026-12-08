@@ -11,6 +11,7 @@ import {
 import { type ChartLeadSource, upsertChartLead } from "../../../lib/chart-lead-upsert";
 import { missingEnvMessage, publicEnv } from "../../../lib/env";
 import { privateEnv } from "../../../lib/env.server";
+import { HONEYPOT_FIELD, honeypotTripped } from "../../../lib/bot-guard";
 import { getClientKeyFromHeaders, isRateLimited } from "../../../lib/rate-limit";
 
 export const runtime = "nodejs";
@@ -20,6 +21,7 @@ interface ChartLeadBody {
   chartData?: unknown;
   source?: unknown;
   consentMarketing?: unknown;
+  [HONEYPOT_FIELD]?: unknown;
 }
 
 const SOURCES: ChartLeadSource[] = ["homepage", "chart", "blog", "welcome", "free_chart"];
@@ -43,6 +45,10 @@ export async function POST(req: Request) {
   } catch {
     // FOUNDER-REVIEW: "Invalid request."
     return NextResponse.json({ error: "Invalid request." }, { status: 400 });
+  }
+
+  if (honeypotTripped(body[HONEYPOT_FIELD])) {
+    return NextResponse.json({ ok: true, message: CHART_LEAD_CONFIRMATION });
   }
 
   const email = normalizeChartLeadEmail(typeof body.email === "string" ? body.email : "");

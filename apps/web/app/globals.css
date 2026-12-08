@@ -1850,7 +1850,9 @@ section { padding-block: clamp(76px, 12vh, 140px); }
 .hero-cta-stack {
   margin-top: 28px;
   display: flex;
-  justify-content: center;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 14px;
   width: 100%;
 }
 

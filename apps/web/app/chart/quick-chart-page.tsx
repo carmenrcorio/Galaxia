@@ -21,14 +21,17 @@ import {
   bodyDisplayName,
 } from "@galaxia/astro";
 import { isMinorForSafety, placementAnchorId } from "@galaxia/core";
+import { track } from "@vercel/analytics/react";
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import {
   METHODOLOGY_FORM_LINK_BEFORE,
   METHODOLOGY_FORM_LINK_LABEL,
 } from "../../lib/methodology-copy";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState, useTransition } from "react";
 import { BirthDateSelects } from "../../components/birth-date-selects";
-import { BASE_BIRTH_INPUT, BirthFields } from "../../components/birth-fields";
+import { BASE_BIRTH_INPUT } from "../../components/birth-fields";
+import { FUNNEL_EVENTS } from "../../lib/funnel-analytics";
 import { ChartLeadCapture } from "../../components/chart-lead-capture";
 import { ChartSharpenPanel, chartNeedsSharpen } from "../../components/chart-sharpen-panel";
 import { FormPrivacyReassurance } from "../../components/form-privacy-reassurance";
@@ -57,6 +60,11 @@ import {
 } from "../../lib/quick-chart";
 import { useViewer } from "../../lib/use-viewer";
 
+const LazyBirthFields = dynamic(
+  () => import("../../components/birth-fields").then((mod) => mod.BirthFields),
+  { ssr: false, loading: () => <p className="muted" style={{ fontSize: ".82rem", margin: 0 }}>Loading birth fields…</p> }
+);
+
 interface QuickResult {
   chart: NatalChart;
   displayDate: string;
@@ -76,6 +84,19 @@ export default function QuickChartPage() {
   const [fromShareLink, setFromShareLink] = useState(false);
   const [showAdvancedBirth, setShowAdvancedBirth] = useState(false);
   const [sharpenDismissed, setSharpenDismissed] = useState(false);
+  const [, startInputTransition] = useTransition();
+  const funnelStarted = useRef(false);
+
+  function noteChartInteraction() {
+    if (funnelStarted.current) return;
+    funnelStarted.current = true;
+    track(FUNNEL_EVENTS.chartFirstInteraction, { page: "chart" });
+  }
+
+  function setInputTransition(next: BirthFormInput) {
+    noteChartInteraction();
+    startInputTransition(() => setInput(next));
+  }
 
   // Offer the logged-in user their own birth data as a pre-fill for the single
   // chart, mirroring how /chart/compare pre-fills Person A. Only a suggestion —
@@ -132,6 +153,7 @@ export default function QuickChartPage() {
       const body = await res.json();
       if (!res.ok) { setError(body.error ?? "Could not compute that chart."); return; }
       setResult(body);
+      track(FUNNEL_EVENTS.chartCompleted, { page: "chart" });
       if (opts.updateUrl) {
         const qs = birthQueryToSearchParams(birthInput).toString();
         window.history.replaceState(null, "", `/chart?${qs}`);
@@ -220,7 +242,13 @@ export default function QuickChartPage() {
               )
             ) : null}
             <div>
-              <input className="field" value={name} onChange={(e) => setName(e.target.value)} placeholder="Name (optional)" style={{ borderRadius: 14 }} />
+              <input
+                className="field"
+                value={name}
+                onChange={(e) => { noteChartInteraction(); setName(e.target.value); }}
+                placeholder="Name (optional)"
+                style={{ borderRadius: 14 }}
+              />
               <p className="helper-text" style={{ margin: "6px 0 0" }}>
                 Shown only to you. Never saved or shared.
               </p>
@@ -231,9 +259,9 @@ export default function QuickChartPage() {
               month={input.month}
               day={input.day}
               year={input.year}
-              onMonthChange={(month) => setInput({ ...input, precision: "date", month })}
-              onDayChange={(day) => setInput({ ...input, precision: "date", day })}
-              onYearChange={(year) => setInput({ ...input, precision: "date", year })}
+              onMonthChange={(month) => setInputTransition({ ...input, precision: "date", month })}
+              onDayChange={(day) => setInputTransition({ ...input, precision: "date", day })}
+              onYearChange={(year) => setInputTransition({ ...input, precision: "date", year })}
             />
             <FormPrivacyReassurance />
             <p className="helper-text helper-text--soft" style={{ margin: 0 }}>
@@ -245,7 +273,9 @@ export default function QuickChartPage() {
                 Year only, exact time, or city now
               </summary>
               <div style={{ marginTop: 10 }}>
-                <BirthFields input={input} onChange={setInput} showWhyTime showWhyPlace />
+                {showAdvancedBirth ? (
+                  <LazyBirthFields input={input} onChange={setInputTransition} showWhyTime showWhyPlace />
+                ) : null}
               </div>
             </details>
             <button className="btn-primary" onClick={() => runChart(input)} disabled={loading} style={{ gap: 8, justifySelf: "start" }}>

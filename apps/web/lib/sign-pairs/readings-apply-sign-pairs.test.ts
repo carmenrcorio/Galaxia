@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import {
+  allSignPairEntryKeys,
   buildSignPairsEntriesFile,
   isSignPairsBatchFile,
   parseSignPairsBatch,
@@ -18,14 +19,15 @@ describe("sign-pairs readings:apply parsing", () => {
     expect(isSignPairsBatchFile("### CH-001 · `chiron-sun:conjunction`", "batch-01.md")).toBe(false);
   });
 
-  it("parses five approved Virgo and Capricorn rows from batch 01", () => {
+  it("parses 159 approved rows from batch 01", () => {
     const rows = parseSignPairsBatch(raw);
-    expect(rows).toHaveLength(5);
-    expect(rows.filter((r) => r.approve.toLowerCase() === "yes")).toHaveLength(5);
+    expect(rows).toHaveLength(159);
+    expect(rows.filter((r) => r.approve.toLowerCase() === "yes")).toHaveLength(159);
     expect(rows[0]!.cell).toBe("virgo-capricorn:love");
   });
 
-  it("emits entries.ts with approved true only for applied rows", () => {
+  it("emits a 390-cell entries file skeleton", () => {
+    expect(allSignPairEntryKeys()).toHaveLength(390);
     const row = parseSignPairsBatch(raw)[0]!;
     const file = buildSignPairsEntriesFile(
       new Map([

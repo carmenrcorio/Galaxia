@@ -7,6 +7,54 @@ import { extractFieldLine, escapeTsString, isApproved } from "./readings-apply-l
 
 export const SIGN_PAIRS_ENTRIES_PATH = "apps/web/content/sign-pairs/entries.ts";
 
+const ZODIAC_SIGNS = [
+  "Aries",
+  "Taurus",
+  "Gemini",
+  "Cancer",
+  "Leo",
+  "Virgo",
+  "Libra",
+  "Scorpio",
+  "Sagittarius",
+  "Capricorn",
+  "Aquarius",
+  "Pisces",
+];
+
+const SIGN_PAIR_TYPES = ["love", "friendship", "family", "work", "friction"];
+
+/** @param {string} signA @param {string} signB */
+function canonicalPairSlug(signA, signB) {
+  const lower = ZODIAC_SIGNS.map((s) => s.toLowerCase());
+  const i = lower.indexOf(signA.toLowerCase());
+  const j = lower.indexOf(signB.toLowerCase());
+  const [first, second] = i <= j ? [signA, signB] : [signB, signA];
+  return `${first.toLowerCase()}-${second.toLowerCase()}`;
+}
+
+export function allSignPairEntryKeys() {
+  /** @type {string[]} */
+  const keys = [];
+  for (let i = 0; i < ZODIAC_SIGNS.length; i++) {
+    for (let j = i; j < ZODIAC_SIGNS.length; j++) {
+      const slug = canonicalPairSlug(ZODIAC_SIGNS[i], ZODIAC_SIGNS[j]);
+      for (const type of SIGN_PAIR_TYPES) {
+        keys.push(`${slug}:${type}`);
+      }
+    }
+  }
+  return keys;
+}
+
+const EMPTY_UNAPPROVED = {
+  approved: false,
+  looksLike: "",
+  flows: "",
+  catches: "",
+  tryTonight: "",
+};
+
 /** @param {string} md */
 export function isSignPairsBatchFile(md, batchPath = "") {
   if (batchPath.includes("sign-pairs-batch")) return true;
@@ -42,45 +90,12 @@ export function parseSignPairsBatch(md) {
   return rows;
 }
 
-/** @param {string} src */
-export function parseExistingSignPairEntries(src) {
-  /** @type {Map<string, { approved: boolean, looksLike: string, flows: string, catches: string, tryTonight: string }>} */
-  const map = new Map();
-  const keyRe = /"([^"]+)":\s*\{/g;
-  let m;
-  while ((m = keyRe.exec(src)) !== null) {
-    const key = m[1];
-    if (!key.includes(":")) continue;
-    const bodyStart = m.index + m[0].length - 1;
-    const body = extractBalancedBodyFrom(src, bodyStart);
-    if (!body) continue;
-    const approved = /approved:\s*true/.test(body);
-    const looksLike = readStringField(body, "looksLike");
-    const flows = readStringField(body, "flows");
-    const catches = readStringField(body, "catches");
-    const tryTonight = readStringField(body, "tryTonight");
-    if (!looksLike || !flows || !catches || !tryTonight) continue;
-    map.set(key, { approved, looksLike, flows, catches, tryTonight });
-  }
-  return map;
-}
-
 /** @param {string} body @param {string} field */
 function readStringField(body, field) {
-  const re = new RegExp(`${field}:\\s*(?:"((?:\\\\.|[^"\\\\])*)"|\\n\\s*"((?:\\\\.|[^"\\\\])*)")`, "s");
+  const re = new RegExp(`${field}:\\s*"((?:\\\\.|[^"\\\\])*)"`, "s");
   const m = body.match(re);
-  if (!m) {
-    const multiline = new RegExp(`${field}:\\s*\\n\\s*"((?:\\\\.|[^"\\\\])*)"`, "s");
-    const mm = body.match(multiline);
-    return mm ? unescapeTs(mm[1]) : "";
-  }
-  const raw = m[1] ?? m[2] ?? "";
-  return unescapeTs(raw);
-}
-
-/** @param {string} s */
-function unescapeTs(s) {
-  return s.replace(/\\"/g, '"').replace(/\\\\/g, "\\");
+  if (!m) return "";
+  return m[1].replace(/\\"/g, '"').replace(/\\\\/g, "\\");
 }
 
 /** @param {string} text @param {number} braceOpenIdx */
@@ -96,6 +111,30 @@ function extractBalancedBodyFrom(text, braceOpenIdx) {
     }
   }
   return "";
+}
+
+/** @param {string} src */
+export function parseExistingSignPairEntries(src) {
+  /** @type {Map<string, { approved: boolean, looksLike: string, flows: string, catches: string, tryTonight: string }>} */
+  const map = new Map();
+  const keyRe = /"([^"]+)":\s*\{/g;
+  let m;
+  while ((m = keyRe.exec(src)) !== null) {
+    const key = m[1];
+    if (!key.includes(":")) continue;
+    const bodyStart = m.index + m[0].length - 1;
+    const body = extractBalancedBodyFrom(src, bodyStart);
+    if (!body) continue;
+    const approved = /approved:\s*true/.test(body);
+    map.set(key, {
+      approved,
+      looksLike: readStringField(body, "looksLike"),
+      flows: readStringField(body, "flows"),
+      catches: readStringField(body, "catches"),
+      tryTonight: readStringField(body, "tryTonight"),
+    });
+  }
+  return map;
 }
 
 /**
@@ -129,17 +168,20 @@ export function buildSignPairsEntriesFile(merged) {
 
 /**
  * @param {string} repoRoot
- * @param {ReturnType<typeof parseSignPairsBatch>} approved
+ * @param {ReturnType<typeof parseSignPairsBatch>} approvedRows
  * @param {{ dryRun?: boolean }} opts
  */
-export function applySignPairReadings(repoRoot, approved, opts = {}) {
-  const path = join(repoRoot, SIGN_PAIRS_ENTRIES_PATH);
-  const src = readFileSync(path, "utf8");
-  const existing = parseExistingSignPairEntries(src);
+export function applySignPairReadings(repoRoot, approvedRows, opts = {}) {
+  /** @type {Map<string, { approved: boolean, looksLike: string, flows: string, catches: string, tryTonight: string }>} */
+  const merged = new Map();
+  for (const key of allSignPairEntryKeys()) {
+    merged.set(key, { ...EMPTY_UNAPPROVED });
+  }
+
   let added = 0;
   let updated = 0;
   let unchanged = 0;
-  for (const row of approved) {
+  for (const row of approvedRows) {
     const next = {
       approved: true,
       looksLike: row.looksLike,
@@ -147,11 +189,12 @@ export function applySignPairReadings(repoRoot, approved, opts = {}) {
       catches: row.catches,
       tryTonight: row.tryTonight,
     };
-    const prev = existing.get(row.cell);
+    const prev = merged.get(row.cell);
     if (!prev) {
-      added++;
-      existing.set(row.cell, next);
-    } else if (
+      throw new Error(`Unknown cell key ${row.cell}`);
+    }
+    const wasEmpty = !prev.approved && !prev.looksLike;
+    if (
       prev.approved === next.approved &&
       prev.looksLike === next.looksLike &&
       prev.flows === next.flows &&
@@ -159,14 +202,26 @@ export function applySignPairReadings(repoRoot, approved, opts = {}) {
       prev.tryTonight === next.tryTonight
     ) {
       unchanged++;
+    } else if (wasEmpty || !prev.approved) {
+      added++;
+      merged.set(row.cell, next);
     } else {
       updated++;
-      existing.set(row.cell, next);
+      merged.set(row.cell, next);
     }
   }
-  const nextFile = buildSignPairsEntriesFile(existing);
-  if (!opts.dryRun && (added > 0 || updated > 0)) {
-    writeFileSync(path, nextFile);
+
+  const approvedCount = [...merged.values()].filter((r) => r.approved).length;
+  const nextFile = buildSignPairsEntriesFile(merged);
+  if (!opts.dryRun) {
+    writeFileSync(join(repoRoot, SIGN_PAIRS_ENTRIES_PATH), nextFile);
   }
-  return { added, updated, unchanged, totalMerged: existing.size, nextFile };
+  return {
+    added,
+    updated,
+    unchanged,
+    totalMerged: merged.size,
+    approvedCount,
+    nextFile,
+  };
 }

@@ -12,6 +12,7 @@ import { SignPairsInlineCta } from "../../../components/sign-pairs/sign-pairs-in
 import { buildSignPairArticleJsonLd } from "../../../lib/sign-pairs/article-json-ld";
 import { approvedTypesForPairSlug, getStoredEntry, pairsWithApprovedContent } from "../../../lib/sign-pairs/entries";
 import { SIGN_PAIR_TYPE_LABEL } from "../../../lib/sign-pairs/labels";
+import { SIGN_PAIR_TYPES } from "../../../lib/sign-pairs/types";
 import { pairPageDescriptionFromSlug, pairPageTitleFromSlug } from "../../../lib/sign-pairs/metadata";
 import { parsePairSlug } from "../../../lib/sign-pairs/pair-slug";
 import { buildSignPairWhyLine } from "../../../lib/sign-pairs/why-line";
@@ -75,8 +76,7 @@ export default async function SignPairPage({ params }: { params: Promise<Params>
     permanentRedirect(`/sign-pairs/${parsed.canonical}` as never);
   }
 
-  const types = approvedTypesForPairSlug(parsed.canonical);
-  if (types.length === 0) notFound();
+  if (approvedTypesForPairSlug(parsed.canonical).length === 0) notFound();
 
   const { signA, signB } = parsed;
   const whyLine = buildSignPairWhyLine(signA, signB);
@@ -91,15 +91,19 @@ export default async function SignPairPage({ params }: { params: Promise<Params>
         <h1 className="auth-title article-title">{pairPageTitleFromSlug(parsed.canonical)}</h1>
         <p className="sign-pairs-why-line sign-pairs-why-line--page">{whyLine}</p>
 
-        {types.map((type) => {
-          const entry = getStoredEntry(parsed.canonical, type)!;
+        {SIGN_PAIR_TYPES.map((type) => {
+          const entry = getStoredEntry(parsed.canonical, type);
           const label = SIGN_PAIR_TYPE_LABEL[type];
           return (
             <section key={type} className="sign-pairs-result glass-card sign-pairs-result--static" aria-labelledby={`sign-pair-section-${type}`}>
               <h2 id={`sign-pair-section-${type}`} className="sign-pairs-result-title">
                 {signA} and {signB}: {label}
               </h2>
-              <SignPairResultBlocks entry={entry} />
+              {entry ? (
+                <SignPairResultBlocks entry={entry} />
+              ) : (
+                <p className="sign-pairs-pending">This reading is still being written.</p>
+              )}
             </section>
           );
         })}

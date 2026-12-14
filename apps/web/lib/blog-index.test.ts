@@ -121,7 +121,8 @@ describe("blog index helpers", () => {
       "/blog/whole-sign-houses-explained/hero.png"
     );
     expect(cardThumbnailSrc("draft-without-art", null)).toBeNull();
-    expect(TITLE_HERO_PLACEHOLDER_SLUGS).toEqual([]);
+    expect(TITLE_HERO_PLACEHOLDER_SLUGS).toEqual(["jupiter-retrograde-leo-2026-relationships"]);
+    expect(cardThumbnailSrc("jupiter-retrograde-leo-2026-relationships", null)).toBe(BLOG_CARD_PLACEHOLDER_SRC);
     expect(TITLE_HERO_PLACEHOLDER_SLUGS).not.toContain("synastry-chart-meaning");
   });
 

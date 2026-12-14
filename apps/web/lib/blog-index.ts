@@ -31,7 +31,7 @@ export const BLOG_CARD_PLACEHOLDER_SRC = "/blog/constellation-placeholder.png";
  * The ten older posts now have local illustrated heroes, so this list is empty.
  * Add a slug back only while its card should keep the placeholder.
  */
-export const TITLE_HERO_PLACEHOLDER_SLUGS = [] as const;
+export const TITLE_HERO_PLACEHOLDER_SLUGS = ["jupiter-retrograde-leo-2026-relationships"] as const;
 
 /** Evergreen only. A post that is timely right now is left out of this row. */
 export const START_HERE_SLUGS = [

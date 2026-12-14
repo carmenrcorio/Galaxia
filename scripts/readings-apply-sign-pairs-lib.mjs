@@ -172,10 +172,13 @@ export function buildSignPairsEntriesFile(merged) {
  * @param {{ dryRun?: boolean }} opts
  */
 export function applySignPairReadings(repoRoot, approvedRows, opts = {}) {
+  const path = join(repoRoot, SIGN_PAIRS_ENTRIES_PATH);
+  const existing = parseExistingSignPairEntries(readFileSync(path, "utf8"));
   /** @type {Map<string, { approved: boolean, looksLike: string, flows: string, catches: string, tryTonight: string }>} */
   const merged = new Map();
   for (const key of allSignPairEntryKeys()) {
-    merged.set(key, { ...EMPTY_UNAPPROVED });
+    const prev = existing.get(key);
+    merged.set(key, prev ? { ...prev } : { ...EMPTY_UNAPPROVED });
   }
 
   let added = 0;

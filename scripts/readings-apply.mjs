@@ -12,6 +12,11 @@ import {
   isApproved,
   parseBatch,
 } from "./readings-apply-lib.mjs";
+import {
+  applySignPairReadings,
+  isSignPairsBatchFile,
+  parseSignPairsBatch,
+} from "./readings-apply-sign-pairs-lib.mjs";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = join(__dirname, "..");
@@ -27,6 +32,32 @@ if (!batchPath) {
 
 const absBatch = resolve(REPO_ROOT, batchPath);
 const raw = readFileSync(absBatch, "utf8");
+
+if (isSignPairsBatchFile(raw, batchPath)) {
+  const allRows = parseSignPairsBatch(raw);
+  const approved = allRows.filter((r) => isApproved(r.approve));
+  console.log(`Parsed ${allRows.length} sign-pair entries; ${approved.length} approved.`);
+  if (approved.length === 0) {
+    console.log("Nothing to apply. Set **Approve:** yes on rows to ship.");
+    process.exit(0);
+  }
+  const { added, updated, unchanged, totalMerged } = applySignPairReadings(REPO_ROOT, approved, {
+    dryRun,
+  });
+  console.log(
+    dryRun
+      ? `Dry run: would add ${added} row(s), update ${updated} row(s), leave ${unchanged} unchanged (${totalMerged} total sign-pair rows after merge).`
+      : `Applied: added ${added} row(s), updated ${updated} row(s), left ${unchanged} unchanged (${totalMerged} total sign-pair rows).`
+  );
+  if (dryRun) process.exit(0);
+  const test = spawnSync("pnpm", ["--filter", "@galaxia/web", "test", "--", "lib/sign-pairs"], {
+    cwd: REPO_ROOT,
+    stdio: "inherit",
+  });
+  if (test.status !== 0) process.exit(test.status ?? 1);
+  console.log("Applied and @galaxia/web sign-pair tests passed.");
+  process.exit(0);
+}
 
 const allRows = parseBatch(raw);
 const approved = allRows.filter((r) => isApproved(r.approve));

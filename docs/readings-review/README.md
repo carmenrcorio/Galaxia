@@ -39,3 +39,10 @@ Then runs `@galaxia/astro` tests. No `FOUNDER-REVIEW` tags are added to shipped 
 | 03+ | 232 missing natal cells, 60 per batch, quincunx last (top14 frequency order) |
 
 Do not start batch N+1 until batch N is applied.
+
+## Sign-pair batches
+
+- Files: `sign-pairs-batch-NN.md`
+- Heading: `### SP-001 · \`virgo-capricorn:love\``
+- Fields: **Looks like**, **Flows**, **Catches**, **Try tonight**, **Approve:** `yes`
+- Apply writes into `apps/web/content/sign-pairs/entries.ts` (same `pnpm readings:apply` command; detected by `sign-pairs-batch` filename or `SP-` headings)

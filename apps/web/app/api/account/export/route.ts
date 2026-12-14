@@ -1,3 +1,4 @@
+import { createClient } from "@supabase/supabase-js";
 import { NextResponse } from "next/server";
 import {
   ACCOUNT_EXPORT_COPY,
@@ -14,6 +15,8 @@ import {
   type ExportProfileRow,
   type ExportRelationshipRow
 } from "../../../../lib/account-data";
+import { missingEnvMessage, publicEnv } from "../../../../lib/env";
+import { privateEnv } from "../../../../lib/env.server";
 import { createSupabaseClientForRequest } from "../../../../lib/supabase/user-from-request";
 
 export const runtime = "nodejs";
@@ -41,6 +44,14 @@ export async function GET(req: Request) {
 
   const uid = user.id;
 
+  if (!publicEnv.supabaseUrl || !privateEnv.serviceRole) {
+    return NextResponse.json({ error: missingEnvMessage("SUPABASE_SERVICE_ROLE_KEY") }, { status: 500 });
+  }
+
+  const dataSupabase = createClient(publicEnv.supabaseUrl, privateEnv.serviceRole, {
+    auth: { persistSession: false }
+  });
+
   const { data: admitted, error: rateError } = await supabase.rpc(
     "check_and_increment_account_export_rate"
   );
@@ -56,32 +67,32 @@ export async function GET(req: Request) {
 
   const [profileRes, peopleRes, relationshipsRes, groupsRes, notesRes, milestonesRes] =
     await Promise.all([
-      supabase
+      dataSupabase
         .from("profiles")
         .select(EXPORT_PROFILE_FIELDS.join(", "))
         .eq("id", uid)
         .maybeSingle(),
-      supabase
+      dataSupabase
         .from("people")
         .select(
           "id, display_name, relation, is_self, is_minor, birth_date, birth_time, birth_place, birth_precision, birth_lat, birth_lng, tz_offset_min, passed_at, died_on, memorial_constellation, created_at"
         )
         .eq("owner_id", uid)
         .order("created_at", { ascending: true }),
-      supabase.from("relationships").select("person_a, person_b, relation_type").eq("owner_id", uid),
-      supabase
+      dataSupabase.from("relationships").select("person_a, person_b, relation_type").eq("owner_id", uid),
+      dataSupabase
         .from("groups")
         .select("id, name, kind, created_at")
         .eq("owner_id", uid)
         .order("created_at", { ascending: true }),
-      supabase
+      dataSupabase
         .from("notes")
         .select(
           "about_person, pair_low, pair_high, group_id, body, kind, theme, tags, created_at, withdrawn_at"
         )
         .eq("owner_id", uid)
         .order("created_at", { ascending: true }),
-      supabase
+      dataSupabase
         .from("memorial_milestones")
         .select("profile_id, date, title, note, created_at, updated_at")
         .eq("user_id", uid)
@@ -106,10 +117,10 @@ export async function GET(req: Request) {
 
   const [chartsRes, membersRes] = await Promise.all([
     personIds.length
-      ? supabase.from("charts").select("person_id, house_system, computed_at, data").in("person_id", personIds)
+      ? dataSupabase.from("charts").select("person_id, house_system, computed_at, data").in("person_id", personIds)
       : Promise.resolve({ data: [], error: null }),
     groupIds.length
-      ? supabase.from("group_members").select("group_id, person_id").in("group_id", groupIds)
+      ? dataSupabase.from("group_members").select("group_id, person_id").in("group_id", groupIds)
       : Promise.resolve({ data: [], error: null })
   ]);
 

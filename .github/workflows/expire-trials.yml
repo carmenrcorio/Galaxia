@@ -1,0 +1,41 @@
+# Marks expired card-optional trials as canceled (subscription_status hygiene).
+name: Expire Trials Cron
+
+on:
+  schedule:
+    - cron: "17 6 * * *"
+  workflow_dispatch:
+
+concurrency:
+  group: expire-trials-cron
+  cancel-in-progress: false
+
+jobs:
+  run:
+    name: run
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Require GALAXIA_APP_URL and CRON_SECRET
+        run: |
+          if [ -z "${{ secrets.GALAXIA_APP_URL }}" ]; then
+            echo "::error::GALAXIA_APP_URL repo secret is not set."
+            exit 1
+          fi
+          if [ -z "${{ secrets.CRON_SECRET }}" ]; then
+            echo "::error::CRON_SECRET repo secret is not set."
+            exit 1
+          fi
+
+      - name: POST /api/cron/expire-trials
+        run: |
+          set -o pipefail
+          HTTP_STATUS=$(curl --fail-with-body --silent --show-error --max-time 120 \
+            -o response.json -w "%{http_code}" \
+            -X POST "${{ secrets.GALAXIA_APP_URL }}/api/cron/expire-trials" \
+            -H "Authorization: Bearer ${{ secrets.CRON_SECRET }}")
+          CURL_EXIT=$?
+          echo "HTTP status: ${HTTP_STATUS}"
+          cat response.json 2>/dev/null || true
+          exit "${CURL_EXIT}"

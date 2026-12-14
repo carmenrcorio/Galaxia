@@ -22,6 +22,12 @@ describe("GET /api/account/export", () => {
     expect(ROUTE).toContain('{ error: "Sign in required." }, { status: 401 }');
   });
 
+  it("reads owned graph rows with service role after auth so export works when RLS denies product data", () => {
+    expect(ROUTE).toContain("privateEnv.serviceRole");
+    expect(ROUTE).toContain("dataSupabase");
+    expect(ROUTE).toContain('dataSupabase\n        .from("people")');
+  });
+
   it("admits one export per hour through the atomic Postgres counter", () => {
     expect(ROUTE).toContain('supabase.rpc(\n    "check_and_increment_account_export_rate"');
     expect(ROUTE).not.toContain("p_limit");

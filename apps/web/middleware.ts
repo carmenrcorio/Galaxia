@@ -104,16 +104,20 @@ export async function middleware(request: NextRequest) {
       .select("subscription_status, trial_ends_at, comped")
       .eq("id", user.id)
       .maybeSingle();
-    // Fail-open only when there is genuinely no profile row yet (the new-user
-    // trigger is still settling). A row that exists is trusted.
-    if (
-      profile &&
-      !hasAccess({
-        status: profile.subscription_status,
-        trialEndsAt: profile.trial_ends_at,
-        comped: profile.comped === true
-      })
-    ) {
+    const entitled = profile
+      ? hasAccess({
+          status: profile.subscription_status,
+          trialEndsAt: profile.trial_ends_at,
+          comped: profile.comped === true
+        })
+      : null;
+
+    const profileMissingGraceMs = 120_000;
+    const createdAt = user.created_at ? Date.parse(user.created_at) : 0;
+    const profileStillSettling =
+      !profile && Number.isFinite(createdAt) && Date.now() - createdAt < profileMissingGraceMs;
+
+    if (!profileStillSettling && entitled !== true) {
       const url = request.nextUrl.clone();
       url.pathname = "/subscribe";
       url.search = "";

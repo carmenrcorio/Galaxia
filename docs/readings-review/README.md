@@ -45,4 +45,4 @@ Do not start batch N+1 until batch N is applied.
 - Files: `sign-pairs-batch-NN.md`
 - Heading: `### SP-001 · \`virgo-capricorn:love\``
 - Fields: **Looks like**, **Flows**, **Catches**, **Try tonight**, **Approve:** `yes`
-- Apply writes into `apps/web/content/sign-pairs/entries.ts` (same `pnpm readings:apply` command; detected by `sign-pairs-batch` filename or `SP-` headings)
+- Apply writes into `apps/web/content/sign-pairs/entries.ts` (same `pnpm readings:apply` command; detected by `sign-pairs-batch` filename or `SP-` headings). Later batches merge on top of existing approved cells; run batch 01 before batch 02.

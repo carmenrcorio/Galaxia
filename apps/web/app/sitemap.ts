@@ -1,6 +1,7 @@
 import type { MetadataRoute } from "next";
 import { publicEnv } from "../lib/env";
 import { BLOG_CATEGORIES, getPublishedPosts } from "../lib/blog";
+import { signPairSitemapPaths } from "../lib/sign-pairs/sitemap-paths";
 
 // Same window as /blog and /[slug]. Without this, Next caches sitemap.xml
 // at build time, so a post inserted after the deploy stays out of the
@@ -62,9 +63,14 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   ];
 
   const posts = await getPublishedPosts();
+  const signPairs = signPairSitemapPaths();
 
   return [
     ...routes.map((route) => ({
+      url: `${SITE_URL}${route}`,
+      lastModified: new Date()
+    })),
+    ...signPairs.map((route) => ({
       url: `${SITE_URL}${route}`,
       lastModified: new Date()
     })),

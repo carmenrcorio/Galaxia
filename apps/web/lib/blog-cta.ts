@@ -69,8 +69,8 @@ export function introCtaForSlug(slug: string, category: BlogCategorySlug): BlogI
   };
 }
 
-/** FOUNDER-REVIEW */
-const COMPARE_FREE: BlogClosingCta = {
+/** FOUNDER-REVIEW — shared by blog posts and the sign-pair explorer. */
+export const COMPARE_CHARTS_CLOSING_CTA: BlogClosingCta = {
   heading: "See it in your own charts",
   body: "Add two people\u2019s birth details and Galaxia calculates where their charts connect and where they catch, using astronomical positions. The comparison is free.",
   button: "Compare two charts free",
@@ -122,7 +122,7 @@ const CLOSING_BY_SLUG: Record<string, Partial<BlogClosingCta>> = {
 
 function closingBaseForHref(href: BlogCtaHref): BlogClosingCta {
   if (href === "/generations") return { ...GENERATIONS_CLOSE };
-  if (href === "/chart/compare") return { ...COMPARE_FREE };
+  if (href === "/chart/compare") return { ...COMPARE_CHARTS_CLOSING_CTA };
   return { ...CHART_FREE };
 }
 

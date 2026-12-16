@@ -6,7 +6,7 @@ import { TITLE_HERO_PLACEHOLDER_SLUGS } from "./blog-index";
 const REPO_ROOT = join(__dirname, "..", "..", "..");
 const BLOG_SRC = readFileSync(join(__dirname, "blog.ts"), "utf8");
 const SQL = readFileSync(
-  join(REPO_ROOT, "supabase/migrations/20261214153000_jupiter_retrograde_draft.sql"),
+  join(REPO_ROOT, "supabase/migrations/20261214155025_jupiter_retrograde_draft.sql"),
   "utf8"
 );
 

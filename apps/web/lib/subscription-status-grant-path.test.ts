@@ -4,14 +4,17 @@ import { describe, expect, it } from "vitest";
 
 /**
  * Grant-path lock: `profiles.subscription_status` is never written by client
- * code. The RevenueCat webhook is the only production writer. Complements
- * `packages/core/test/rc-entitlement-id.test.ts` (literal entitlement id).
+ * code. Production writers are the RevenueCat webhook (entitlement lifecycle)
+ * and the expire-trials cron (expired card-optional trials → `canceled` only).
+ * Complements `packages/core/test/rc-entitlement-id.test.ts` (literal entitlement id).
  */
 const REPO_ROOT = join(__dirname, "..", "..", "..");
 
 const SKIP_DIR_NAMES = new Set(["node_modules", ".next", "dist", "coverage", ".git"]);
 const EXTENSIONS = new Set([".ts", ".tsx", ".js", ".mjs", ".jsx"]);
 const WEBHOOK_ROUTE = "apps/web/app/api/webhooks/revenuecat/route.ts";
+const EXPIRE_TRIALS_ROUTE = "apps/web/app/api/cron/expire-trials/route.ts";
+const SUBSCRIPTION_STATUS_WRITERS = [WEBHOOK_ROUTE, EXPIRE_TRIALS_ROUTE];
 const LATEST_PROFILES_GRANT = "supabase/migrations/20260914250000_weekly_constellation_letter.sql";
 
 function isTestPath(rel: string): boolean {
@@ -53,7 +56,7 @@ describe("profiles.subscription_status grant path stays closed", () => {
     }
   });
 
-  it("the webhook route is the only production .update/.upsert that writes subscription_status", () => {
+  it("only the webhook and expire-trials cron .update/.upsert subscription_status in production code", () => {
     const hits: string[] = [];
     const writeRe = /\.(update|upsert)\(\s*\{[^}]*subscription_status\s*:/;
     for (const root of ["apps/web", "apps/mobile", "packages", "supabase/functions"]) {
@@ -62,7 +65,16 @@ describe("profiles.subscription_status grant path stays closed", () => {
         if (writeRe.test(read(rel))) hits.push(rel);
       }
     }
-    expect(hits).toEqual([WEBHOOK_ROUTE]);
+    expect(hits.sort()).toEqual([...SUBSCRIPTION_STATUS_WRITERS].sort());
+  });
+
+  it("expire-trials only writes the literal canceled and keeps the trialing guard", () => {
+    const src = read(EXPIRE_TRIALS_ROUTE);
+    expect(src).toContain('.update({ subscription_status: "canceled" })');
+    expect(src).toContain('.eq("subscription_status", "trialing")');
+    const updateBlocks = src.match(/\.update\(\{[^}]+\}\)/g) ?? [];
+    expect(updateBlocks.length).toBe(1);
+    expect(updateBlocks[0]).toBe('.update({ subscription_status: "canceled" })');
   });
 
   it("the paywall only reads subscription_status and never writes it", () => {

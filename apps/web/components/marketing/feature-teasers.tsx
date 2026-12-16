@@ -53,6 +53,13 @@ const TEASERS: Teaser[] = [
     body: "You add everyone without paying per person. One honest plan is the same everything, 14 days free, no feature tiers.",
     href: FEATURE_TEASER_LINKS[5].href,
     cta: FEATURE_TEASER_LINKS[5].label
+  },
+  {
+    eyebrow: "Sun signs",
+    title: "Sign pairs",
+    body: "Pick any two Sun signs and read how they tend to meet in love, friendship, family, work and friction.",
+    href: FEATURE_TEASER_LINKS[6].href,
+    cta: FEATURE_TEASER_LINKS[6].label
   }
 ];
 
@@ -68,7 +75,7 @@ export function FeatureTeasers() {
     <section className="container teaser-section" id="explore">
       <div className="teaser-head reveal">
         <span className="eyebrow">Explore Galaxia</span>
-        <h2>One home, six ways in.</h2>
+        <h2>{`One home, ${FEATURE_TEASER_LINKS.length} ways in.`}</h2>
       </div>
       <div className="teaser-grid">
         {TEASERS.map((t) => (

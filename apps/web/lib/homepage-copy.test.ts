@@ -88,11 +88,13 @@ describe("homepage outcome-led copy", () => {
       "/meet-vela",
       "/security",
       "/pricing",
+      "/sign-pairs",
     ]);
     expect(FEATURE_TEASER_LINKS[0].label).toBe("See the method");
     const src = read("components/marketing/feature-teasers.tsx");
     expect(src).toContain("FEATURE_TEASER_LINKS[0].href");
     expect(src).toContain("FEATURE_TEASER_LINKS[5].href");
+    expect(src).toContain("FEATURE_TEASER_LINKS[6].href");
     expect(src).toContain("How we compute this");
     expect(src).toMatch(/How we compute this[\s\S]*FOUNDER-REVIEW/);
   });

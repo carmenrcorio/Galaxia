@@ -30,6 +30,12 @@ export const LEARN_HUB_LINKS: readonly LearnHubLink[] = [
       "Plain definitions for natal charts, synastry, aspects, and houses. The same vocabulary used in compare and on person charts.",
   },
   {
+    href: "/sign-pairs",
+    title: "Sign pairs",
+    description:
+      "Pick any two Sun signs and read how they tend to meet in love, friendship, family, work and friction.",
+  },
+  {
     href: "/blog",
     // FOUNDER-REVIEW
     title: "Blog",

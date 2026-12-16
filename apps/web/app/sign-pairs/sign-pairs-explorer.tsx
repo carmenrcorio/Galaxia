@@ -218,7 +218,6 @@ export function SignPairsExplorer() {
       <div ref={liveRef} className="visually-hidden" aria-live="polite" aria-atomic="true" />
 
       <SignPairReadingPanel
-        mode="explorer"
         signA={signA}
         signB={signB}
         selectedType={pairType}

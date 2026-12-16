@@ -15,8 +15,13 @@ const pairPage = readFileSync(
   "utf8"
 );
 
-const readingPanel = readFileSync(
-  join(__dirname, "..", "..", "app", "sign-pairs", "sign-pair-reading-panel.tsx"),
+const pageReading = readFileSync(
+  join(__dirname, "..", "..", "app", "sign-pairs", "sign-pair-page-reading.tsx"),
+  "utf8"
+);
+
+const tabController = readFileSync(
+  join(__dirname, "..", "..", "app", "sign-pairs", "sign-pair-tab-controller.tsx"),
   "utf8"
 );
 
@@ -38,17 +43,18 @@ describe("pair page live behavior", () => {
     expect(pairPage).toContain("SectionPageIntro");
   });
 
-  it("renders all five tabpanels in the server template with hidden on inactive types", () => {
-    expect(pairPage).toContain("SignPairReadingPanel");
-    expect(readingPanel).toContain('role="tabpanel"');
-    expect(readingPanel).toContain("hidden={type !== props.initialType}");
-    expect(readingPanel).toContain('removeAttribute("hidden")');
-    expect(readingPanel).toContain('setAttribute("hidden"');
+  it("server-renders tabs and tabpanels with love selected by default", () => {
+    expect(pairPage).toContain("SignPairPageReading");
+    expect(pageReading).toContain('role="tabpanel"');
+    expect(pageReading).toContain('role="tab"');
+    expect(pageReading).toContain('hidden={type !== "love" ? true : undefined}');
+    expect(tabController).toContain("applySignPairTabSelection");
+    expect(tabController).not.toContain("useSearchParams");
   });
 
-  it("falls back invalid ?type to love via shared parser", () => {
-    expect(readingPanel).toContain(': "love"');
-    expect(pairPage).toContain('parseInitialType');
+  it("falls back invalid ?type to love via shared parser on the client", () => {
+    expect(tabController).toContain("parseSignPairTypeParam");
+    expect(tabController).toContain("window.location.search");
   });
 
   it("keeps canonical metadata without query string", () => {
@@ -59,8 +65,9 @@ describe("pair page live behavior", () => {
   });
 
   it("links pick another pair with a, b and type query params", () => {
-    expect(readingPanel).toContain("Pick another pair");
-    expect(readingPanel).toContain("pickAnotherHref");
+    expect(pageReading).toContain("Pick another pair");
+    expect(tabController).toContain("pickAnotherPairHref");
+    expect(pageReading).toContain("data-sign-pair-pick-another");
   });
 
   it("strips the pair name prefix from the lede why line for display only", () => {

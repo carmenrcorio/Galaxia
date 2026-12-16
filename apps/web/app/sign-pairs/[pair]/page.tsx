@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { notFound, permanentRedirect } from "next/navigation";
-import { Suspense } from "react";
 import { CosmicBackground } from "../../../components/cosmic-background";
 import { MarketingNavShell } from "../../../components/marketing/marketing-nav-shell";
 import { RelatedLinks } from "../../../components/marketing/related-links";
@@ -22,17 +21,11 @@ import { parsePairSlug } from "../../../lib/sign-pairs/pair-slug";
 import { relatedPairLinks } from "../../../lib/sign-pairs/related-pairs";
 import { SIGN_PAIR_TYPES, type SignPairType } from "../../../lib/sign-pairs/types";
 import { formatSignPairWhyLineForLede } from "../../../lib/sign-pairs/why-line";
-import { SignPairReadingPanel } from "../sign-pair-reading-panel";
+import { SignPairPageReading } from "../sign-pair-page-reading";
 
 type Params = { pair: string };
-type Search = { type?: string };
 
-function parseInitialType(raw: string | undefined): SignPairType {
-  const normalized = (raw ?? "love").toLowerCase();
-  return (SIGN_PAIR_TYPES as readonly string[]).includes(normalized)
-    ? (normalized as SignPairType)
-    : "love";
-}
+export const dynamic = "force-static";
 
 export function generateStaticParams(): Params[] {
   return pairsWithApprovedContent().map((pair) => ({ pair }));
@@ -83,15 +76,8 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
   };
 }
 
-export default async function SignPairPage({
-  params,
-  searchParams,
-}: {
-  params: Promise<Params>;
-  searchParams: Promise<Search>;
-}) {
+export default async function SignPairPage({ params }: { params: Promise<Params> }) {
   const { pair } = await params;
-  const { type: typeParam } = await searchParams;
   const parsed = parsePairSlug(pair);
   if (!parsed) notFound();
   if (pair !== parsed.canonical) {
@@ -103,7 +89,6 @@ export default async function SignPairPage({
   const { signA, signB } = parsed;
   const heading = pairPageHeadingFromSlug(parsed.canonical);
   const lede = formatSignPairWhyLineForLede(signA, signB);
-  const initialType = parseInitialType(typeParam);
   const related = relatedPairLinks(parsed.canonical);
 
   const panels = Object.fromEntries(
@@ -140,15 +125,7 @@ export default async function SignPairPage({
           ]}
         />
         <div className="container">
-          <Suspense fallback={<p className="sign-pairs-loading">Loading reading…</p>}>
-            <SignPairReadingPanel
-              mode="pair-page"
-              signA={signA}
-              signB={signB}
-              initialType={initialType}
-              panels={panels}
-            />
-          </Suspense>
+          <SignPairPageReading signA={signA} signB={signB} panels={panels} />
           <RelatedLinks heading="Related pairs" links={related} bare />
         </div>
       </main>

@@ -62,7 +62,7 @@ export default function SignPairsPage() {
           lede="Choose two Sun signs, pick love, friendship, family, work or friction, and read a short note on what that pairing tends to look like."
         />
         <div className="container">
-          <Suspense fallback={<p className="sign-pairs-loading">Loading explorer…</p>}>
+          <Suspense fallback={<div className="sign-pairs-explorer sign-pairs-explorer--fallback" aria-hidden="true" />}>
             <SignPairsExplorer />
           </Suspense>
         </div>

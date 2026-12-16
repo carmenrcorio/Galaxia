@@ -8,6 +8,7 @@ import {
   CHART_READING_CONFIRMATION,
   CHART_READING_SUBMIT
 } from "../../lib/chart-reading-copy";
+import { HONEYPOT_FIELD } from "../../lib/bot-guard";
 
 vi.mock("next/link", () => ({
   default: ({ href, children, ...rest }: { href: string; children: unknown }) => (
@@ -74,7 +75,8 @@ describe("ChartReadingCapture", () => {
       month: 4,
       day: 10,
       year: 1993,
-      birthPlace: "Austin"
+      birthPlace: "Austin",
+      [HONEYPOT_FIELD]: ""
     });
 
     vi.unstubAllGlobals();

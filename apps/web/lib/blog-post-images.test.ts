@@ -144,7 +144,7 @@ describe("blog hero and figure images", () => {
     const hero = readFileSync(join(REPO_ROOT, "apps/web/components/blog/article-hero.tsx"), "utf8");
     expect(hero).toContain("width={1600}");
     expect(hero).toContain("height={840}");
-    expect(hero).toContain("priority");
+    expect(hero).toContain('fetchPriority="high"');
     expect(page).toContain("insertFigureAfterHeading");
 
     for (const [slug, spec] of Object.entries(PLACEMENT)) {

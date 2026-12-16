@@ -6,8 +6,13 @@ import { LEARN_HUB_LINKS, LEARN_PATH } from "./learn-copy";
 const WEB_ROOT = join(__dirname, "..");
 
 describe("/learn hub", () => {
-  it("lists glossary, blog, and methodology destinations", () => {
-    expect(LEARN_HUB_LINKS.map((l) => l.href)).toEqual(["/glossary", "/blog", "/methodology"]);
+  it("lists glossary, sign pairs, blog, and methodology destinations", () => {
+    expect(LEARN_HUB_LINKS.map((l) => l.href)).toEqual([
+      "/glossary",
+      "/sign-pairs",
+      "/blog",
+      "/methodology",
+    ]);
   });
 
   it("renders hub links from LEARN_HUB_LINKS", () => {

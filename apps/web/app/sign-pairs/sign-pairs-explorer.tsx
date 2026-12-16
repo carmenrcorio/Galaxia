@@ -6,13 +6,12 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { SignPairResultBlocks } from "../../components/sign-pairs/sign-pair-result-blocks";
 import { SignPairSunLayerNote } from "../../components/sign-pairs/sign-pair-sun-layer-note";
-import { SignPairsClosingCta } from "../../components/sign-pairs/sign-pairs-closing-cta";
-import { SignPairsInlineCta } from "../../components/sign-pairs/sign-pairs-inline-cta";
 import { trackSignPairSwap, trackSignPairView } from "../../lib/sign-pairs/analytics";
 import { getApprovedEntry, parseSignPairQuery } from "../../lib/sign-pairs/entries";
 import { SIGN_PAIR_TYPE_LABEL } from "../../lib/sign-pairs/labels";
 import { buildSignPairWhyLine } from "../../lib/sign-pairs/why-line";
-import { SIGN_PAIR_TYPES, type SignPairType } from "../../lib/sign-pairs/types";
+import type { SignPairType } from "../../lib/sign-pairs/types";
+import { SignPairReadingPanel } from "./sign-pair-reading-panel";
 
 type FocusSlot = "a" | "b";
 
@@ -115,7 +114,6 @@ export function SignPairsExplorer() {
   );
 
   const whyLine = useMemo(() => buildSignPairWhyLine(signA, signB), [signA, signB]);
-  const typeLabel = SIGN_PAIR_TYPE_LABEL[pairType];
 
   const pickSign = (sign: ZodiacSign) => {
     if (focusSlot === "a") {
@@ -217,45 +215,26 @@ export function SignPairsExplorer() {
         })}
       </div>
 
-      <div className="sign-pairs-type-tabs" role="tablist" aria-label="Relationship type">
-        {SIGN_PAIR_TYPES.map((type) => {
-          const selected = type === pairType;
-          return (
-            <button
-              key={type}
-              type="button"
-              role="tab"
-              aria-selected={selected}
-              className={`sign-pairs-type-tab${selected ? " sign-pairs-type-tab--active" : ""}`}
-              onClick={() => applySelection(signA, signB, type)}
-            >
-              {SIGN_PAIR_TYPE_LABEL[type]}
-            </button>
-          );
-        })}
-      </div>
-
       <div ref={liveRef} className="visually-hidden" aria-live="polite" aria-atomic="true" />
 
-      <article
-        key={fadeKey}
-        className={`sign-pairs-result glass-card${reducedMotion ? "" : " sign-pairs-result--fade"}`}
-        aria-labelledby="sign-pair-result-heading"
+      <SignPairReadingPanel
+        mode="explorer"
+        signA={signA}
+        signB={signB}
+        selectedType={pairType}
+        onSelectType={(type) => applySelection(signA, signB, type)}
+        panelKey={fadeKey}
+        reducedMotion={reducedMotion}
+        whyLine={whyLine}
+        pending={!entry}
       >
-        <h2 id="sign-pair-result-heading" className="sign-pairs-result-title">
-          {signA} and {signB}: {typeLabel}
-        </h2>
-        <p className="sign-pairs-why-line">{whyLine}</p>
         {entry ? (
-          <SignPairResultBlocks entry={entry} />
-        ) : (
-          <p className="sign-pairs-pending">This reading is still being written.</p>
-        )}
-        <SignPairsInlineCta />
-        <SignPairSunLayerNote />
-      </article>
-
-      <SignPairsClosingCta />
+          <>
+            <SignPairResultBlocks entry={entry} />
+            <SignPairSunLayerNote />
+          </>
+        ) : null}
+      </SignPairReadingPanel>
     </div>
   );
 }

@@ -62,6 +62,7 @@ export const SITE_FOOTER_LINKS: NavLink[] = [
   { href: "/download", label: "Download" },
   { href: "/blog", label: "Blog" },
   { href: "/glossary", label: "Glossary" },
+  { href: "/sign-pairs", label: "Sign pairs" },
   { href: "/methodology", label: "Methodology" },
   { href: "/press", label: "Press" },
   { href: "/privacy", label: "Privacy" },
@@ -122,6 +123,7 @@ export const RELATED_LINKS = {
   chartCompare: [
     { href: SYNASTRY_CHART_MEANING_HREF, label: "What a synastry chart actually tells you" },
     { href: "/generations", label: "See the generational layer behind two charts" },
+    { href: "/sign-pairs", label: "Sign pairs" },
   ],
   forWork: [
     { href: "/chart", label: "Try a free chart" },
@@ -155,6 +157,7 @@ export const FEATURE_TEASER_LINKS: NavLink[] = [
   { href: "/meet-vela", label: "Ask Vela" },
   { href: "/security", label: "See how we protect you" },
   { href: "/pricing", label: "View pricing" },
+  { href: "/sign-pairs", label: "Sign pairs" },
 ];
 
 export const HERO_HOW_IT_WORKS: NavLink = { href: "/#how", label: "See how it works" };

@@ -1,6 +1,8 @@
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
+import { LEARN_HUB_LINKS } from "../learn-copy";
+import { FEATURE_TEASER_LINKS, MARKETING_NAV_LINKS, RELATED_LINKS, SITE_FOOTER_LINKS } from "../nav-links";
 
 const REPO = join(__dirname, "..", "..", "..", "..");
 
@@ -29,12 +31,20 @@ describe("sign-pairs routes and sitemap wiring", () => {
   });
 
   it("does not add sign-pairs to primary nav", () => {
-    const nav = read("apps/web/lib/nav-links.ts");
-    expect(nav).not.toContain("/sign-pairs");
+    const hrefs = MARKETING_NAV_LINKS.map((l) => l.href);
+    expect(hrefs).not.toContain("/sign-pairs");
+  });
+
+  it("links sign-pairs from footer, learn hub, homepage teasers, and chart compare related links", () => {
+    expect(SITE_FOOTER_LINKS.some((l) => l.href === "/sign-pairs")).toBe(true);
+    expect(LEARN_HUB_LINKS.some((l) => l.href === "/sign-pairs")).toBe(true);
+    expect(FEATURE_TEASER_LINKS.some((l) => l.href === "/sign-pairs")).toBe(true);
+    expect(RELATED_LINKS.chartCompare.some((l) => l.href === "/sign-pairs")).toBe(true);
   });
 
   it("has explorer and pair route files", () => {
     expect(existsSync(join(REPO, "apps/web/app/sign-pairs/page.tsx"))).toBe(true);
     expect(existsSync(join(REPO, "apps/web/app/sign-pairs/[pair]/page.tsx"))).toBe(true);
+    expect(existsSync(join(REPO, "apps/web/app/sign-pairs/sign-pair-reading-panel.tsx"))).toBe(true);
   });
 });

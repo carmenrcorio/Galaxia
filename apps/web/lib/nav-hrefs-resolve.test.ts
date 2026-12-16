@@ -318,6 +318,7 @@ describe("footer hrefs resolve to App Router pages", () => {
       "/download",
       "/blog",
       "/glossary",
+      "/sign-pairs",
       "/methodology",
       "/press",
       "/privacy",
@@ -334,6 +335,7 @@ describe("footer hrefs resolve to App Router pages", () => {
       "Download",
       "Blog",
       "Glossary",
+      "Sign pairs",
       "Methodology",
       "Press",
       "Privacy",
@@ -434,6 +436,7 @@ describe("CTA hrefs resolve to App Router pages", () => {
       "/meet-vela",
       "/security",
       "/pricing",
+      "/sign-pairs",
     ]);
     expect(NOT_FOUND_LINKS.map((l) => l.href)).toEqual(["/", "/chart"]);
     expect(SHARE_NOT_FOUND_CTA.href).toBe("/chart");

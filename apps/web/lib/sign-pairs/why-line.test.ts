@@ -1,7 +1,7 @@
 import { ZODIAC_SIGNS } from "@galaxia/core";
 import { describe, expect, it } from "vitest";
 import { allCanonicalPairSlugs, canonicalPairSlug, parsePairSlug } from "./pair-slug";
-import { buildSignPairWhyLine, signDistance } from "./why-line";
+import { buildSignPairWhyLine, formatSignPairWhyLineForLede, signDistance } from "./why-line";
 
 describe("signDistance across 78 pairs", () => {
   it("covers conjunction, sextile, square, trine, quincunx, opposition, and adjacent (1 apart)", () => {
@@ -48,5 +48,11 @@ describe("buildSignPairWhyLine", () => {
       const line = buildSignPairWhyLine(sign, sign);
       expect(line.length).toBeGreaterThan(10);
     }
+  });
+
+  it("strips the pair prefix for lede display only", () => {
+    expect(formatSignPairWhyLineForLede("Aries", "Taurus")).toBe(
+      "Fire with Earth, Cardinal with Fixed, 1 sign apart."
+    );
   });
 });

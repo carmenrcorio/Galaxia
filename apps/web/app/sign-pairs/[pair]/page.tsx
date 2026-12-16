@@ -1,23 +1,38 @@
 import type { Metadata } from "next";
+import type { ReactNode } from "react";
 import { notFound, permanentRedirect } from "next/navigation";
+import { Suspense } from "react";
 import { CosmicBackground } from "../../../components/cosmic-background";
 import { MarketingNavShell } from "../../../components/marketing/marketing-nav-shell";
+import { RelatedLinks } from "../../../components/marketing/related-links";
 import { RevealObserver } from "../../../components/marketing/reveal-observer";
+import { SectionPageIntro } from "../../../components/marketing/section-page-intro";
 import { SiteFooter } from "../../../components/marketing/site-footer";
 import { JsonLd } from "../../../components/seo/json-ld";
 import { SignPairResultBlocks } from "../../../components/sign-pairs/sign-pair-result-blocks";
 import { SignPairSunLayerNote } from "../../../components/sign-pairs/sign-pair-sun-layer-note";
-import { SignPairsClosingCta } from "../../../components/sign-pairs/sign-pairs-closing-cta";
-import { SignPairsInlineCta } from "../../../components/sign-pairs/sign-pairs-inline-cta";
 import { buildSignPairArticleJsonLd } from "../../../lib/sign-pairs/article-json-ld";
 import { approvedTypesForPairSlug, getStoredEntry, pairsWithApprovedContent } from "../../../lib/sign-pairs/entries";
-import { SIGN_PAIR_TYPE_LABEL } from "../../../lib/sign-pairs/labels";
-import { SIGN_PAIR_TYPES } from "../../../lib/sign-pairs/types";
-import { pairPageDescriptionFromSlug, pairPageTitleFromSlug } from "../../../lib/sign-pairs/metadata";
+import {
+  pairPageDescriptionFromSlug,
+  pairPageHeadingFromSlug,
+  pairPageTitleFromSlug,
+} from "../../../lib/sign-pairs/metadata";
 import { parsePairSlug } from "../../../lib/sign-pairs/pair-slug";
-import { buildSignPairWhyLine } from "../../../lib/sign-pairs/why-line";
+import { relatedPairLinks } from "../../../lib/sign-pairs/related-pairs";
+import { SIGN_PAIR_TYPES, type SignPairType } from "../../../lib/sign-pairs/types";
+import { formatSignPairWhyLineForLede } from "../../../lib/sign-pairs/why-line";
+import { SignPairReadingPanel } from "../sign-pair-reading-panel";
 
 type Params = { pair: string };
+type Search = { type?: string };
+
+function parseInitialType(raw: string | undefined): SignPairType {
+  const normalized = (raw ?? "love").toLowerCase();
+  return (SIGN_PAIR_TYPES as readonly string[]).includes(normalized)
+    ? (normalized as SignPairType)
+    : "love";
+}
 
 export function generateStaticParams(): Params[] {
   return pairsWithApprovedContent().map((pair) => ({ pair }));
@@ -68,8 +83,15 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
   };
 }
 
-export default async function SignPairPage({ params }: { params: Promise<Params> }) {
+export default async function SignPairPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<Params>;
+  searchParams: Promise<Search>;
+}) {
   const { pair } = await params;
+  const { type: typeParam } = await searchParams;
   const parsed = parsePairSlug(pair);
   if (!parsed) notFound();
   if (pair !== parsed.canonical) {
@@ -79,7 +101,27 @@ export default async function SignPairPage({ params }: { params: Promise<Params>
   if (approvedTypesForPairSlug(parsed.canonical).length === 0) notFound();
 
   const { signA, signB } = parsed;
-  const whyLine = buildSignPairWhyLine(signA, signB);
+  const heading = pairPageHeadingFromSlug(parsed.canonical);
+  const lede = formatSignPairWhyLineForLede(signA, signB);
+  const initialType = parseInitialType(typeParam);
+  const related = relatedPairLinks(parsed.canonical);
+
+  const panels = Object.fromEntries(
+    SIGN_PAIR_TYPES.map((type) => {
+      const entry = getStoredEntry(parsed.canonical, type);
+      return [
+        type,
+        entry ? (
+          <>
+            <SignPairResultBlocks entry={entry} />
+            <SignPairSunLayerNote />
+          </>
+        ) : (
+          <p className="sign-pairs-pending">This reading is still being written.</p>
+        ),
+      ];
+    })
+  ) as Record<SignPairType, ReactNode>;
 
   return (
     <>
@@ -87,30 +129,28 @@ export default async function SignPairPage({ params }: { params: Promise<Params>
       <CosmicBackground />
       <RevealObserver />
       <MarketingNavShell />
-      <main className="marketing sign-pairs-page container article-page" style={{ position: "relative", zIndex: 2 }}>
-        <h1 className="auth-title article-title">{pairPageTitleFromSlug(parsed.canonical)}</h1>
-        <p className="sign-pairs-why-line sign-pairs-why-line--page">{whyLine}</p>
-
-        {SIGN_PAIR_TYPES.map((type) => {
-          const entry = getStoredEntry(parsed.canonical, type);
-          const label = SIGN_PAIR_TYPE_LABEL[type];
-          return (
-            <section key={type} className="sign-pairs-result glass-card sign-pairs-result--static" aria-labelledby={`sign-pair-section-${type}`}>
-              <h2 id={`sign-pair-section-${type}`} className="sign-pairs-result-title">
-                {signA} and {signB}: {label}
-              </h2>
-              {entry ? (
-                <SignPairResultBlocks entry={entry} />
-              ) : (
-                <p className="sign-pairs-pending">This reading is still being written.</p>
-              )}
-            </section>
-          );
-        })}
-
-        <SignPairsInlineCta />
-        <SignPairSunLayerNote />
-        <SignPairsClosingCta />
+      <main className="marketing sign-pairs-page" style={{ position: "relative", zIndex: 2 }}>
+        <SectionPageIntro
+          title={heading}
+          lede={lede}
+          breadcrumbs={[
+            { label: "Learn", href: "/learn" },
+            { label: "Sign pairs", href: "/sign-pairs" },
+            { label: heading },
+          ]}
+        />
+        <div className="container">
+          <Suspense fallback={<p className="sign-pairs-loading">Loading reading…</p>}>
+            <SignPairReadingPanel
+              mode="pair-page"
+              signA={signA}
+              signB={signB}
+              initialType={initialType}
+              panels={panels}
+            />
+          </Suspense>
+          <RelatedLinks heading="Related pairs" links={related} bare />
+        </div>
       </main>
       <SiteFooter />
     </>

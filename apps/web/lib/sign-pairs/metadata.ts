@@ -7,6 +7,13 @@ function titleCaseSign(slugPart: string): string {
   return slugPart.charAt(0).toUpperCase() + slugPart.slice(1);
 }
 
+/** Short on-page heading: sign names only (metadata title and JSON-LD stay long-form). */
+export function pairPageHeadingFromSlug(pairSlug: string): string {
+  const parsed = parsePairSlug(pairSlug);
+  if (!parsed) return "Sign pairs";
+  return `${parsed.signA} and ${parsed.signB}`;
+}
+
 export function pairPageTitleFromSlug(pairSlug: string): string {
   const parsed = parsePairSlug(pairSlug);
   if (!parsed) return "Sign pairs";

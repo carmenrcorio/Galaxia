@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import type { ZodiacSign } from "@galaxia/core";
-import { SignPairsClosingCta } from "../../components/sign-pairs/sign-pairs-closing-cta";
+import { SignPairsCompareCallout } from "../../components/sign-pairs/sign-pairs-compare-callout";
 import { SIGN_PAIR_TYPE_LABEL } from "../../lib/sign-pairs/labels";
 import { SIGN_PAIR_TYPES, type SignPairType } from "../../lib/sign-pairs/types";
 import { SignPairTabController } from "./sign-pair-tab-controller";
@@ -60,6 +60,8 @@ export function SignPairPageReading({ signA, signB, panels }: SignPairPageReadin
           </div>
         </article>
 
+        <SignPairsCompareCallout />
+
         <p className="sign-pairs-pick-another">
           <Link
             href={pickAnotherPairHref(signA, signB, "love") as never}
@@ -70,8 +72,6 @@ export function SignPairPageReading({ signA, signB, panels }: SignPairPageReadin
             Pick another pair
           </Link>
         </p>
-
-        <SignPairsClosingCta />
       </div>
     </SignPairTabController>
   );

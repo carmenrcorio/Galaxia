@@ -1,6 +1,10 @@
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+
+vi.mock("next/navigation", () => ({
+  useRouter: () => ({ push: vi.fn(), replace: vi.fn() }),
+}));
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { SignPairPageReading } from "../../app/sign-pairs/sign-pair-page-reading";

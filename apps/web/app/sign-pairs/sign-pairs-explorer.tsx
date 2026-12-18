@@ -9,38 +9,50 @@ import { SignPairSunLayerNote } from "../../components/sign-pairs/sign-pair-sun-
 import { trackSignPairSwap, trackSignPairView } from "../../lib/sign-pairs/analytics";
 import { getApprovedEntry, parseSignPairQuery } from "../../lib/sign-pairs/entries";
 import { SIGN_PAIR_TYPE_LABEL } from "../../lib/sign-pairs/labels";
-import { buildSignPairWhyLine } from "../../lib/sign-pairs/why-line";
+import { signPairGlyphText } from "../../lib/sign-pairs/sign-pair-glyphs";
+import { buildSignPairsPickerSearch, shouldStripTypeQueryParam } from "./sign-pair-tab-utils";
+import { formatSignPairWhyLineForLede } from "../../lib/sign-pairs/why-line";
 import type { SignPairType } from "../../lib/sign-pairs/types";
 import { SignPairReadingPanel } from "./sign-pair-reading-panel";
 
 type FocusSlot = "a" | "b";
 
-function queryString(signA: ZodiacSign, signB: ZodiacSign, type: SignPairType): string {
-  const params = new URLSearchParams({
-    a: signA.toLowerCase(),
-    b: signB.toLowerCase(),
-    type,
-  });
-  return `?${params.toString()}`;
+function parsePickerParams(search: string) {
+  const params = new URLSearchParams(search);
+  return parseSignPairQuery(params.get("a"), params.get("b"), params.get("type"));
 }
 
 export function SignPairsExplorer() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const initial = parseSignPairQuery(
-    searchParams.get("a"),
-    searchParams.get("b"),
-    searchParams.get("type")
-  );
+  const queryKey = searchParams.toString();
 
-  const [signA, setSignA] = useState<ZodiacSign>(initial.signA);
-  const [signB, setSignB] = useState<ZodiacSign>(initial.signB);
-  const [pairType, setPairType] = useState<SignPairType>(initial.type);
+  const selection = useMemo(() => {
+    if (typeof window !== "undefined") {
+      const fromWindow = parsePickerParams(window.location.search);
+      const fromHook = parseSignPairQuery(
+        searchParams.get("a"),
+        searchParams.get("b"),
+        searchParams.get("type")
+      );
+      const windowParams = new URLSearchParams(window.location.search);
+      const windowType = windowParams.get("type");
+      const hookType = searchParams.get("type");
+      if (windowType && windowType !== hookType) {
+        return fromWindow;
+      }
+      return fromHook;
+    }
+    return parseSignPairQuery(searchParams.get("a"), searchParams.get("b"), searchParams.get("type"));
+  }, [queryKey, searchParams]);
+
+  const { signA, signB, type: pairType } = selection;
+
   const [focusSlot, setFocusSlot] = useState<FocusSlot>("a");
   const [reducedMotion, setReducedMotion] = useState(false);
   const [fadeKey, setFadeKey] = useState(0);
-  const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const liveRef = useRef<HTMLDivElement>(null);
+  const cleanedQueryKey = useRef<string | null>(null);
 
   useEffect(() => {
     const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -51,19 +63,23 @@ export function SignPairsExplorer() {
   }, []);
 
   useEffect(() => {
-    const parsed = parseSignPairQuery(
-      searchParams.get("a"),
-      searchParams.get("b"),
-      searchParams.get("type")
-    );
-    setSignA(parsed.signA);
-    setSignB(parsed.signB);
-    setPairType(parsed.type);
-  }, [searchParams]);
+    if (typeof window === "undefined") return;
+    if (cleanedQueryKey.current === queryKey) return;
+    const rawType = new URLSearchParams(window.location.search).get("type");
+    if (!shouldStripTypeQueryParam(rawType)) return;
+    cleanedQueryKey.current = queryKey;
+    const next = `/sign-pairs${buildSignPairsPickerSearch(signA, signB, pairType)}`;
+    window.history.replaceState(null, "", next);
+  }, [queryKey, pairType, signA, signB]);
 
   const syncUrl = useCallback(
-    (a: ZodiacSign, b: ZodiacSign, type: SignPairType) => {
-      router.replace(`/sign-pairs${queryString(a, b, type)}` as never, { scroll: false });
+    (a: ZodiacSign, signBArg: ZodiacSign, type: SignPairType) => {
+      const next = `/sign-pairs${buildSignPairsPickerSearch(a, signBArg, type)}`;
+      if (typeof window !== "undefined") {
+        const current = `${window.location.pathname}${window.location.search}`;
+        if (current === next) return;
+      }
+      router.replace(next as never, { scroll: false });
     },
     [router]
   );
@@ -77,34 +93,21 @@ export function SignPairsExplorer() {
       : `Updated: ${a} and ${b}, ${label}. This reading is still being written.`;
   }, []);
 
-  const scheduleViewTrack = useCallback((a: ZodiacSign, b: ZodiacSign, type: SignPairType) => {
-    if (debounceRef.current) clearTimeout(debounceRef.current);
-    debounceRef.current = setTimeout(() => {
-      trackSignPairView(a, b, type);
-    }, 400);
-  }, []);
-
   const applySelection = useCallback(
     (a: ZodiacSign, b: ZodiacSign, type: SignPairType) => {
-      setSignA(a);
-      setSignB(b);
-      setPairType(type);
       if (!reducedMotion) setFadeKey((k) => k + 1);
       syncUrl(a, b, type);
       const entry = getApprovedEntry(a, b, type);
       announceResult(a, b, type, Boolean(entry));
-      scheduleViewTrack(a, b, type);
+      trackSignPairView(a, b, type);
     },
-    [announceResult, reducedMotion, scheduleViewTrack, syncUrl]
+    [announceResult, reducedMotion, syncUrl]
   );
 
   useEffect(() => {
     const entry = getApprovedEntry(signA, signB, pairType);
     announceResult(signA, signB, pairType, Boolean(entry));
-    scheduleViewTrack(signA, signB, pairType);
-    return () => {
-      if (debounceRef.current) clearTimeout(debounceRef.current);
-    };
+    trackSignPairView(signA, signB, pairType);
     // eslint-disable-next-line react-hooks/exhaustive-deps -- initial mount announce + view
   }, []);
 
@@ -113,7 +116,7 @@ export function SignPairsExplorer() {
     [signA, signB, pairType]
   );
 
-  const whyLine = useMemo(() => buildSignPairWhyLine(signA, signB), [signA, signB]);
+  const whyLine = useMemo(() => formatSignPairWhyLineForLede(signA, signB), [signA, signB]);
 
   const pickSign = (sign: ZodiacSign) => {
     if (focusSlot === "a") {
@@ -138,7 +141,7 @@ export function SignPairsExplorer() {
       return;
     } else return;
     event.preventDefault();
-    const btn = document.getElementById(`sign-pair-sign-${next}`);
+    const btn = document.getElementById(`sign-pair-sign-${index}`);
     btn?.focus();
   };
 
@@ -158,10 +161,10 @@ export function SignPairsExplorer() {
             type="button"
             className={`sign-pairs-slot-button${focusSlot === "a" ? " sign-pairs-slot-button--focus" : ""}`}
             onClick={() => setFocusSlot("a")}
-            aria-labelledby="sign-pair-slot-a-label"
+            aria-label={`First sign: ${signA}`}
           >
             <span className="sign-pairs-slot-glyph" aria-hidden="true">
-              {SIGN_GLYPH[signA]}
+              {signPairGlyphText(SIGN_GLYPH[signA])}
             </span>
             <span className="sign-pairs-slot-name">{signA}</span>
           </button>
@@ -179,10 +182,10 @@ export function SignPairsExplorer() {
             type="button"
             className={`sign-pairs-slot-button${focusSlot === "b" ? " sign-pairs-slot-button--focus" : ""}`}
             onClick={() => setFocusSlot("b")}
-            aria-labelledby="sign-pair-slot-b-label"
+            aria-label={`Second sign: ${signB}`}
           >
             <span className="sign-pairs-slot-glyph" aria-hidden="true">
-              {SIGN_GLYPH[signB]}
+              {signPairGlyphText(SIGN_GLYPH[signB])}
             </span>
             <span className="sign-pairs-slot-name">{signB}</span>
           </button>
@@ -209,7 +212,9 @@ export function SignPairsExplorer() {
               onClick={() => pickSign(sign)}
               onKeyDown={(e) => onSignKeyDown(e, index)}
             >
-              <span aria-hidden="true">{SIGN_GLYPH[sign]}</span>
+              <span className="sign-pairs-slot-glyph" aria-hidden="true">
+                {signPairGlyphText(SIGN_GLYPH[sign])}
+              </span>
             </button>
           );
         })}
@@ -226,6 +231,7 @@ export function SignPairsExplorer() {
         reducedMotion={reducedMotion}
         whyLine={whyLine}
         pending={!entry}
+        showFullPageLink
       >
         {entry ? (
           <>

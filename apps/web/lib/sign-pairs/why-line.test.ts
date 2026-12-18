@@ -55,4 +55,13 @@ describe("buildSignPairWhyLine", () => {
       "Fire with Earth, Cardinal with Fixed, 1 sign apart."
     );
   });
+
+  it("capitalizes the first character of every pair lede", () => {
+    for (const slug of allCanonicalPairSlugs()) {
+      const parsed = parsePairSlug(slug);
+      expect(parsed).not.toBeNull();
+      const lede = formatSignPairWhyLineForLede(parsed!.signA, parsed!.signB);
+      expect(lede.charAt(0)).toMatch(/[A-Z]/);
+    }
+  });
 });

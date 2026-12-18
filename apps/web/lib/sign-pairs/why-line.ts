@@ -77,9 +77,15 @@ export function buildSignPairWhyLine(signA: ZodiacSign, signB: ZodiacSign): stri
   return `${signA} and ${signB}: ${elements}, ${modalities}, ${apart} signs apart (${aspectLabel}).`;
 }
 
+function capitalizeFirstCharacter(text: string): string {
+  if (!text) return text;
+  return text.charAt(0).toUpperCase() + text.slice(1);
+}
+
 /** Display-only: drop the leading "SignA and SignB: " prefix for page ledes. */
 export function formatSignPairWhyLineForLede(signA: ZodiacSign, signB: ZodiacSign): string {
   const full = buildSignPairWhyLine(signA, signB);
   const prefix = `${signA} and ${signB}: `;
-  return full.startsWith(prefix) ? full.slice(prefix.length) : full;
+  const body = full.startsWith(prefix) ? full.slice(prefix.length) : full;
+  return capitalizeFirstCharacter(body);
 }

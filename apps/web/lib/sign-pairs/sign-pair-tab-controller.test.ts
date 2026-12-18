@@ -2,7 +2,13 @@
 import { describe, expect, it } from "vitest";
 import { parseSignPairTypeParam } from "../../app/sign-pairs/parse-sign-pair-type-param";
 import { applySignPairTabSelection } from "../../app/sign-pairs/sign-pair-tab-controller";
-import { pairPageUrlForType, pickAnotherPairHref } from "../../app/sign-pairs/sign-pair-tab-utils";
+import {
+  buildSignPairsPickerSearch,
+  pairPageUrlForType,
+  pickAnotherPairHref,
+  shouldStripTypeQueryParam,
+  signPairPageHref,
+} from "../../app/sign-pairs/sign-pair-tab-utils";
 
 describe("parseSignPairTypeParam", () => {
   it("defaults missing type to love", () => {
@@ -21,10 +27,35 @@ describe("parseSignPairTypeParam", () => {
 });
 
 describe("pickAnotherPairHref", () => {
-  it("includes a, b, and type", () => {
+  it("includes a, b, and type when not love", () => {
     expect(pickAnotherPairHref("Aries", "Taurus", "friction")).toBe(
       "/sign-pairs?a=aries&b=taurus&type=friction"
     );
+  });
+
+  it("omits type for love", () => {
+    expect(pickAnotherPairHref("Aries", "Taurus", "love")).toBe("/sign-pairs?a=aries&b=taurus");
+  });
+});
+
+describe("buildSignPairsPickerSearch", () => {
+  it("treats missing type as love without query param", () => {
+    expect(buildSignPairsPickerSearch("Aries", "Taurus", "love")).toBe("?a=aries&b=taurus");
+  });
+});
+
+describe("signPairPageHref", () => {
+  it("uses canonical zodiac order in the path", () => {
+    expect(signPairPageHref("Leo", "Gemini", "friction")).toBe("/sign-pairs/gemini-leo?type=friction");
+  });
+});
+
+describe("shouldStripTypeQueryParam", () => {
+  it("strips invalid and explicit love", () => {
+    expect(shouldStripTypeQueryParam("banana")).toBe(true);
+    expect(shouldStripTypeQueryParam("love")).toBe(true);
+    expect(shouldStripTypeQueryParam("friction")).toBe(false);
+    expect(shouldStripTypeQueryParam(null)).toBe(false);
   });
 });
 

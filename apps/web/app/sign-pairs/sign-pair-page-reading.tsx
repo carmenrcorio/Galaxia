@@ -65,6 +65,7 @@ export function SignPairPageReading({ signA, signB, panels }: SignPairPageReadin
             href={pickAnotherPairHref(signA, signB, "love") as never}
             className="pill-link"
             data-sign-pair-pick-another=""
+            prefetch={false}
           >
             Pick another pair
           </Link>

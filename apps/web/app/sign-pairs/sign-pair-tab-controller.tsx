@@ -1,11 +1,12 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useEffect, useRef, type ReactNode } from "react";
 import type { ZodiacSign } from "@galaxia/core";
 import { SIGN_PAIR_TYPES, type SignPairType } from "../../lib/sign-pairs/types";
 import { parseSignPairTypeParam } from "./parse-sign-pair-type-param";
 import { signPairPanelId, signPairTabId } from "./sign-pair-tab-ids";
-import { pairPageUrlForType, pickAnotherPairHref } from "./sign-pair-tab-utils";
+import { pairPageUrlForType, pickAnotherPairHref, shouldStripTypeQueryParam } from "./sign-pair-tab-utils";
 
 export const SIGN_PAIR_PICK_ANOTHER_SELECTOR = "[data-sign-pair-pick-another]";
 
@@ -40,6 +41,7 @@ type SignPairTabControllerProps = {
 
 export function SignPairTabController({ signA, signB, children }: SignPairTabControllerProps) {
   const rootRef = useRef<HTMLDivElement>(null);
+  const router = useRouter();
 
   useEffect(() => {
     const root = rootRef.current;
@@ -60,7 +62,13 @@ export function SignPairTabController({ signA, signB, children }: SignPairTabCon
       }
     };
 
-    selectType(readTypeFromSearch(window.location.search), false);
+    const initialType = readTypeFromSearch(window.location.search);
+    selectType(initialType, false);
+
+    const rawType = new URLSearchParams(window.location.search).get("type");
+    if (shouldStripTypeQueryParam(rawType)) {
+      window.history.replaceState(null, "", pairPageUrlForType(window.location.pathname, initialType));
+    }
 
     const onPopState = () => {
       selectType(readTypeFromSearch(window.location.search), false);
@@ -70,6 +78,17 @@ export function SignPairTabController({ signA, signB, children }: SignPairTabCon
     const onClick = (event: MouseEvent) => {
       const target = event.target;
       if (!(target instanceof Element)) return;
+
+      const pickAnother = target.closest<HTMLAnchorElement>(SIGN_PAIR_PICK_ANOTHER_SELECTOR);
+      if (pickAnother) {
+        event.preventDefault();
+        const href = pickAnother.getAttribute("href");
+        if (href) {
+          router.push(href as never);
+        }
+        return;
+      }
+
       const tab = target.closest('[role="tab"]');
       if (!tab || !root.contains(tab)) return;
       const type = SIGN_PAIR_TYPES.find((t) => tab.id === signPairTabId(t));
@@ -106,7 +125,7 @@ export function SignPairTabController({ signA, signB, children }: SignPairTabCon
       root.removeEventListener("click", onClick);
       tablist?.removeEventListener("keydown", onKeyDown);
     };
-  }, [signA, signB]);
+  }, [router, signA, signB]);
 
   return <div ref={rootRef}>{children}</div>;
 }

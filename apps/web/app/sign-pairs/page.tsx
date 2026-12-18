@@ -5,7 +5,7 @@ import { MarketingNavShell } from "../../components/marketing/marketing-nav-shel
 import { RevealObserver } from "../../components/marketing/reveal-observer";
 import { SectionPageIntro } from "../../components/marketing/section-page-intro";
 import { SiteFooter } from "../../components/marketing/site-footer";
-import { SignPairsExplorer } from "./sign-pairs-explorer";
+import { SignPairsExplorerHost } from "./sign-pairs-explorer-host";
 
 const PATH = "/sign-pairs";
 
@@ -63,7 +63,7 @@ export default function SignPairsPage() {
         />
         <div className="container">
           <Suspense fallback={<div className="sign-pairs-explorer sign-pairs-explorer--fallback" aria-hidden="true" />}>
-            <SignPairsExplorer />
+            <SignPairsExplorerHost />
           </Suspense>
         </div>
       </main>

@@ -1,7 +1,6 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { BLOG_HEADER_LINKS } from "./nav-links";
 import {
   BLOG_ANALYTICS,
   BLOG_CARD_PLACEHOLDER_SRC,
@@ -140,7 +139,8 @@ describe("blog index helpers", () => {
       readNext: "blog_read_next_click",
       cta: "blog_cta_click"
     });
-    expect(BLOG_HEADER_LINKS.map((link) => link.label)).toEqual(["Free chart", "Blog", "Pricing"]);
+    const blogHeader = readFileSync(join(__dirname, "../components/blog/blog-header.tsx"), "utf8");
+    expect(blogHeader).toContain("MarketingNavShell");
     const card = readFileSync(join(__dirname, "../components/blog/blog-post-card.tsx"), "utf8");
     expect(card).toContain('alt=""');
     expect(card).toContain('loading="lazy"');

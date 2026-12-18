@@ -8,26 +8,54 @@
 
 export type NavLink = { href: string; label: string };
 
+export type MarketingNavMenu = { label: string; items: readonly NavLink[] };
+
+export type MarketingNavItem = NavLink | MarketingNavMenu;
+
+export function isMarketingNavMenu(item: MarketingNavItem): item is MarketingNavMenu {
+  return "items" in item;
+}
+
 export const MARKETING_NAV_BRAND_HREF = "/";
 
-export const MARKETING_NAV_LINKS: NavLink[] = [
+export const MARKETING_NAV_TRY_IT_MENU: MarketingNavMenu = {
+  label: "Try it",
+  items: [
+    { href: "/chart", label: "Free chart" },
+    { href: "/chart/compare", label: "Compare charts" },
+    { href: "/sign-pairs", label: "Sign pairs" },
+  ],
+};
+
+export const MARKETING_NAV_LEARN_MENU: MarketingNavMenu = {
+  label: "Learn",
+  items: [
+    { href: "/learn", label: "Learn hub" },
+    { href: "/blog", label: "Blog" },
+    { href: "/glossary", label: "Glossary" },
+  ],
+};
+
+export const MARKETING_NAV_LINKS: readonly MarketingNavItem[] = [
   { href: "/why-galaxia", label: "How it works" },
   { href: "/generations", label: "Your people" },
   { href: "/meet-vela", label: "Ask Vela" },
-  { href: "/chart", label: "Free chart" },
-  { href: "/blog", label: "Blog" },
-  { href: "/learn", label: "Learn" },
+  MARKETING_NAV_TRY_IT_MENU,
+  MARKETING_NAV_LEARN_MENU,
   { href: "/pricing", label: "Pricing" },
 ];
 
-/** Blog index, category, and post header. Same labels as the marketing nav, in the same order. */
-const BLOG_HEADER_HREFS = ["/chart", "/blog", "/pricing"] as const;
-
-export const BLOG_HEADER_LINKS: NavLink[] = BLOG_HEADER_HREFS.map((href) => {
-  const link = MARKETING_NAV_LINKS.find((item) => item.href === href);
-  if (!link) throw new Error(`Blog header is missing ${href}`);
-  return link;
-});
+export function marketingNavLeafHrefs(items: readonly MarketingNavItem[] = MARKETING_NAV_LINKS): string[] {
+  const hrefs: string[] = [];
+  for (const item of items) {
+    if (isMarketingNavMenu(item)) {
+      hrefs.push(...item.items.map((link) => link.href));
+    } else {
+      hrefs.push(item.href);
+    }
+  }
+  return hrefs;
+}
 
 export const MARKETING_NAV_LOGIN: NavLink = { href: "/login", label: "Log in" };
 export const MARKETING_NAV_SIGNUP: NavLink = { href: "/signup", label: "Start 14 days free" };
@@ -224,7 +252,7 @@ export const EMAIL_PATHS = {
 export function marketingNavInternalHrefs(): string[] {
   return uniqueHrefs([
     MARKETING_NAV_BRAND_HREF,
-    ...MARKETING_NAV_LINKS.map((l) => l.href),
+    ...marketingNavLeafHrefs(),
     ...MARKETING_NAV_ACTIONS.map((l) => l.href),
   ]);
 }

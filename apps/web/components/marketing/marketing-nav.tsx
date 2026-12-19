@@ -53,6 +53,7 @@ function AnonymousMarketingNav() {
   const pathname = usePathname();
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [openMenu, setOpenMenu] = useState<OpenMenuId>(null);
+  const navRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
     setDrawerOpen(false);
@@ -68,21 +69,22 @@ function AnonymousMarketingNav() {
     return () => document.removeEventListener("keydown", onKey);
   }, [drawerOpen]);
 
+  useEffect(() => {
+    if (!drawerOpen) return;
+    const onPointerDown = (event: MouseEvent) => {
+      const target = event.target as Node;
+      if (navRef.current?.contains(target)) return;
+      setDrawerOpen(false);
+    };
+    document.addEventListener("mousedown", onPointerDown);
+    return () => document.removeEventListener("mousedown", onPointerDown);
+  }, [drawerOpen]);
+
   const closeMenus = useCallback(() => setOpenMenu(null), []);
 
   return (
-    <nav
-      className="marketing-site-nav"
-      style={{
-        position: "sticky",
-        top: 0,
-        zIndex: 40,
-        backdropFilter: "blur(14px) saturate(1.1)",
-        WebkitBackdropFilter: "blur(14px) saturate(1.1)",
-        background: "linear-gradient(180deg, rgba(10,7,23,.72), rgba(10,7,23,.18))",
-        borderBottom: "1px solid rgba(255,255,255,.05)",
-      }}
-    >
+    <>
+    <nav className="marketing-site-nav" ref={navRef}>
       <div
         className="container"
         style={{
@@ -185,6 +187,8 @@ function AnonymousMarketingNav() {
         </div>
       ) : null}
     </nav>
+    <div className="marketing-site-nav-spacer" aria-hidden="true" />
+    </>
   );
 }
 

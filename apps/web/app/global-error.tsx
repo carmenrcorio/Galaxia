@@ -1,17 +1,36 @@
 "use client";
 
 import * as Sentry from "@sentry/nextjs";
+import { Fraunces, Inter } from "next/font/google";
+import Link from "next/link";
 import { useEffect } from "react";
+import { MarketingNav } from "../components/marketing/marketing-nav";
+import { NOT_FOUND_LINKS } from "../lib/nav-links";
+import "./globals.css";
+
+const fraunces = Fraunces({
+  subsets: ["latin"],
+  style: ["normal", "italic"],
+  display: "swap",
+  adjustFontFallback: true,
+  axes: ["opsz"],
+  variable: "--font-fraunces",
+});
+
+const inter = Inter({
+  subsets: ["latin"],
+  display: "swap",
+  adjustFontFallback: true,
+  variable: "--font-inter",
+});
 
 /**
  * Root error boundary. Next.js requires this file to render its own
- * `<html>`/`<body>` because it replaces the root layout. Copy is generic on
- * purpose — never name the monitoring vendor in user-facing UI
- * (ENGINEERING.md §7).
+ * `<html>`/`<body>` because it replaces the root layout.
  */
 export default function GlobalError({
   error,
-  reset
+  reset,
 }: {
   error: Error & { digest?: string };
   reset: () => void;
@@ -22,34 +41,27 @@ export default function GlobalError({
 
   return (
     <html lang="en">
-      <body
-        style={{
-          margin: 0,
-          minHeight: "100vh",
-          display: "grid",
-          placeItems: "center",
-          background: "#0b0a12",
-          color: "#ece8df",
-          fontFamily: "Georgia, serif"
-        }}
-      >
-        <main style={{ textAlign: "center", padding: "2rem" }}>
-                    <p>This page could not load. Try again.</p>
-          <button
-            type="button"
-            onClick={() => reset()}
-            style={{
-              marginTop: "1rem",
-              padding: "0.6rem 1.2rem",
-              background: "transparent",
-              color: "#ece8df",
-              border: "1px solid rgba(230,174,108,0.4)",
-              borderRadius: 8,
-              cursor: "pointer"
-            }}
-          >
-            Try again
-          </button>
+      <body className={`${inter.variable} ${fraunces.variable}`}>
+        <MarketingNav />
+        <main className="container" style={{ position: "relative", zIndex: 2, paddingTop: 24, maxWidth: 620 }}>
+          <p className="eyebrow">404</p>
+          <h1 className="page-title" style={{ marginBottom: 12 }}>
+            This page drifted out of orbit
+          </h1>
+          <p className="muted" style={{ lineHeight: 1.65, marginBottom: 24 }}>
+            The link may be outdated, or the address may be mistyped. Your account and chart data are still safe.
+          </p>
+          <div style={{ display: "flex", flexWrap: "wrap", gap: 10 }}>
+            <button type="button" className="pill-link" onClick={() => reset()}>
+              Try again
+            </button>
+            <Link href={NOT_FOUND_LINKS[0].href as never} className="pill-link">
+              {NOT_FOUND_LINKS[0].label}
+            </Link>
+            <Link href={NOT_FOUND_LINKS[1].href as never} className="pill-link pill-link--gold">
+              {NOT_FOUND_LINKS[1].label}
+            </Link>
+          </div>
         </main>
       </body>
     </html>

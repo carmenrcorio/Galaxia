@@ -1,12 +1,14 @@
 import Link from "next/link";
 import { CosmicBackground } from "../components/cosmic-background";
+import { MarketingNavShell } from "../components/marketing/marketing-nav-shell";
 import { NOT_FOUND_LINKS } from "../lib/nav-links";
 
 export default function NotFound() {
   return (
     <div style={{ position: "relative", minHeight: "100vh" }}>
       <CosmicBackground />
-      <main className="container" style={{ position: "relative", zIndex: 2, paddingTop: 80, maxWidth: 620 }}>
+      <MarketingNavShell />
+      <main className="container" style={{ position: "relative", zIndex: 2, paddingTop: 24, maxWidth: 620 }}>
         <p className="eyebrow">404</p>
         <h1 className="page-title" style={{ marginBottom: 12 }}>
           This page drifted out of orbit

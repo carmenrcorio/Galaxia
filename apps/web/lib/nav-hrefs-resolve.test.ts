@@ -215,9 +215,11 @@ describe("signed-in chart save hrefs", () => {
   it("QuickChartShell logged-out chrome reads marketing nav links", () => {
     assertRendersFromConfig(
       readWeb("components/quick-chart-shell.tsx"),
-      ["MARKETING_NAV_BRAND_HREF", "MARKETING_NAV_LOGIN", "MARKETING_NAV_SIGNUP"],
+      ["MARKETING_NAV_SIGNUP"],
       "quick-chart-shell leftover literal",
     );
+    const chartLayout = readWeb("app/chart/layout.tsx");
+    expect(chartLayout).toContain("MarketingNavShell");
   });
 });
 

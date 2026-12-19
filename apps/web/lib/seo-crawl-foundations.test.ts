@@ -115,11 +115,11 @@ describe("/chart and /chart/compare stay client components with their page UI un
     expect(readRoute("apps/web/app/chart/compare/page.tsx").startsWith('"use client"')).toBe(true);
   });
 
-  it("the new layouts render children verbatim (no wrapper markup that would change visible output)", () => {
-    for (const path of ["apps/web/app/chart/layout.tsx", "apps/web/app/chart/compare/layout.tsx"]) {
-      const src = readRoute(path);
-      expect(src).toMatch(/return children;/);
-    }
+  it("chart layouts only add shared chrome needed for crawl UX (marketing nav on /chart)", () => {
+    const chartLayout = readRoute("apps/web/app/chart/layout.tsx");
+    expect(chartLayout).toContain("MarketingNavShell");
+    expect(chartLayout).toContain("{children}");
+    expect(readRoute("apps/web/app/chart/compare/layout.tsx")).toMatch(/return children;/);
   });
 
   it("/chart page stays a server component and never reads cookies or session", () => {

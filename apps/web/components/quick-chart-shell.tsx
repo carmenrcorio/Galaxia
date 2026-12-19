@@ -2,12 +2,7 @@
 
 import Link from "next/link";
 import type { ReactNode } from "react";
-import {
-  MARKETING_NAV_BRAND_HREF,
-  MARKETING_NAV_LOGIN,
-  MARKETING_NAV_SIGNUP,
-} from "../lib/nav-links";
-import { AppNav } from "./app-nav";
+import { MARKETING_NAV_SIGNUP } from "../lib/nav-links";
 import { CosmicBackground } from "./cosmic-background-lazy";
 import { TimezoneSync } from "./timezone-sync";
 import { TrialBanner } from "./trial-banner";
@@ -31,7 +26,6 @@ export function QuickChartShell({
     return (
       <div style={{ position: "relative", minHeight: "100vh" }}>
         <CosmicBackground />
-        <AppNav />
         <div style={{ position: "relative", zIndex: 2 }}>
           <TrialBanner />
           <TimezoneSync />
@@ -48,16 +42,6 @@ export function QuickChartShell({
   return (
     <div style={{ position: "relative", minHeight: "100vh", paddingBottom: 64 }}>
       <CosmicBackground />
-      <header style={{ position: "relative", zIndex: 2, padding: "18px 0 0" }} className="no-print">
-        <div className="container" style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-          <Link href={MARKETING_NAV_BRAND_HREF as never} style={{ fontFamily: "var(--serif)", fontWeight: 600, fontSize: "1.3rem", color: "var(--gold)", textDecoration: "none" }}>
-            Galax<span style={{ fontStyle: "italic", fontWeight: 500 }}>ia</span>
-          </Link>
-          <Link href={MARKETING_NAV_LOGIN.href as never} className="pill-link" style={{ fontSize: ".8rem" }}>
-            {MARKETING_NAV_LOGIN.label}
-          </Link>
-        </div>
-      </header>
 
       <main className="container" style={{ position: "relative", zIndex: 2, paddingTop: 24, paddingBottom: 40, maxWidth: 640 }}>
         <p className="eyebrow">{eyebrow}</p>

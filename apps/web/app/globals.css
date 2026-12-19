@@ -4272,8 +4272,31 @@ a.blog-tab:hover { color: var(--cream); border-color: rgba(183,154,216,.45); }
   font-style: italic;
   margin: 0;
 }
+.sign-pairs-compare-callout {
+  padding: 20px 18px 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.sign-pairs-compare-callout-title {
+  font-size: 1.15rem;
+  margin: 0;
+  color: var(--cream);
+}
+.sign-pairs-compare-callout-body {
+  margin: 0;
+  line-height: 1.55;
+  color: var(--mist);
+  font-size: 0.95rem;
+}
+.sign-pairs-compare-callout-button {
+  align-self: flex-start;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+}
 .sign-pair-inline-cta {
-  margin: 4px 0 0;
+  margin: 0;
   font-size: 0.9rem;
 }
 .sign-pair-inline-cta a {

@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useId, type ReactNode } from "react";
 import type { ZodiacSign } from "@galaxia/core";
-import { SignPairsClosingCta } from "../../components/sign-pairs/sign-pairs-closing-cta";
+import { SignPairsCompareCallout } from "../../components/sign-pairs/sign-pairs-compare-callout";
 import { SIGN_PAIR_TYPE_LABEL } from "../../lib/sign-pairs/labels";
 import { SIGN_PAIR_TYPES, type SignPairType } from "../../lib/sign-pairs/types";
 import { canonicalPairSlug, parsePairSlug } from "../../lib/sign-pairs/pair-slug";
@@ -103,6 +103,8 @@ export function SignPairReadingPanel({
         </div>
       </article>
 
+      <SignPairsCompareCallout />
+
       {showFullPageLink ? (
         <p className="sign-pair-inline-cta">
           <Link href={fullPageHref as never} className="pill-link">
@@ -110,8 +112,6 @@ export function SignPairReadingPanel({
           </Link>
         </p>
       ) : null}
-
-      <SignPairsClosingCta />
     </div>
   );
 }

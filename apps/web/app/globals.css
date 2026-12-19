@@ -23,6 +23,9 @@
   --teal:  #6FB1B8;
   --mist:  #b9aede;
   --mist2: #8076a6;
+
+  /* Full marketing header row (min-height + vertical padding in marketing-nav.tsx). */
+  --marketing-site-nav-height: 88px;
   /* Body text on --ink2. Slightly lighter than --mist2 so the pair clears
      WCAG AA 4.5:1 (measured 4.53). Global --mist2 stays for the footer-on-ink
      pair, which already passes at 4.79. */
@@ -47,7 +50,11 @@
 /* scroll-padding-top clears the sticky, translucent marketing/app nav (~68px)
    so in-page anchor jumps (#shift, #how, …) land the target heading *below* the
    header instead of tucked under its blur band, where it read as clipped. */
-html { scroll-behavior: auto; scroll-padding-top: 88px; }
+html {
+  scroll-behavior: auto;
+  scroll-padding-top: calc(var(--marketing-site-nav-height) + env(safe-area-inset-top, 0px));
+  overflow-x: clip;
+}
 
 body {
   background: var(--ink);
@@ -56,7 +63,6 @@ body {
   font-weight: 400;
   line-height: 1.65;
   -webkit-font-smoothing: antialiased;
-  overflow-x: hidden;
   position: relative;
 }
 
@@ -1684,6 +1690,26 @@ select.field--rect.field--placeholder {
 .app-nav-link:hover { color: var(--cream); }
 .app-nav-link--active,
 .app-nav-drawer-link--active { color: var(--cream); }
+
+/* Marketing header: pinned on every public page (fixed avoids Safari sticky breaks from scroll containers). */
+.marketing-site-nav {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 40;
+  padding-top: env(safe-area-inset-top, 0px);
+  backdrop-filter: blur(14px) saturate(1.1);
+  -webkit-backdrop-filter: blur(14px) saturate(1.1);
+  background: linear-gradient(180deg, rgba(10, 7, 23, 0.72), rgba(10, 7, 23, 0.18));
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+}
+.marketing-site-nav-spacer {
+  display: block;
+  height: calc(var(--marketing-site-nav-height) + env(safe-area-inset-top, 0px));
+  flex-shrink: 0;
+  pointer-events: none;
+}
 
 /* Marketing header: tighter gaps so 860px-1440px rows stay on one line. */
 .marketing-nav-links {
@@ -3475,7 +3501,7 @@ a.blog-tab:hover { color: var(--cream); border-color: rgba(183,154,216,.45); }
 }
 .article-content strong { color: var(--cream); font-weight: 600; }
 .article-content em { font-style: italic; color: var(--cream); }
-/* GFM tables (remark-gfm). body sets overflow-x: hidden, so a wide
+/* GFM tables (remark-gfm). html sets overflow-x: clip, so a wide
    comparison table has to scroll inside the article instead of clipping. */
 .article-table-wrap {
   max-width: 100%;

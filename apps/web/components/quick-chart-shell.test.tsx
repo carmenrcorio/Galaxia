@@ -33,32 +33,28 @@ afterEach(() => {
 });
 
 describe("QuickChartShell logged-out funnel", () => {
-  it("keeps the login pill and signup footer", () => {
+  it("keeps the signup footer without duplicating the marketing header", () => {
     render(
       <QuickChartShell eyebrow="Quick Chart" title="See anyone's real chart, free.">
         <p>form</p>
       </QuickChartShell>,
     );
-    expect(screen.getByRole("link", { name: MARKETING_NAV_LOGIN.label }).getAttribute("href")).toBe(
-      MARKETING_NAV_LOGIN.href,
-    );
     const signup = screen.getByRole("link", { name: "Sign up to build your galaxy →" });
     expect(signup.getAttribute("href")).toBe(MARKETING_NAV_SIGNUP.href);
+    expect(screen.queryByRole("link", { name: MARKETING_NAV_LOGIN.label })).toBeNull();
     expect(screen.queryByRole("navigation")).toBeNull();
     expect(screen.queryByText("Home")).toBeNull();
   });
 });
 
 describe("QuickChartShell signed-in product chrome", () => {
-  it("renders the app nav and drops signup CTAs", () => {
+  it("drops signup CTAs when authed; top nav comes from chart layout", () => {
     render(
       <QuickChartShell eyebrow="Quick Chart" title="See anyone's real chart." authed>
         <p>form</p>
       </QuickChartShell>,
     );
-    expect(screen.getByRole("navigation")).toBeTruthy();
-    expect(screen.getByRole("link", { name: "Home" }).getAttribute("href")).toBe("/app");
-    expect(screen.getByRole("link", { name: "Free chart" }).getAttribute("href")).toBe("/chart");
+    expect(screen.queryByRole("navigation")).toBeNull();
     expect(screen.queryByRole("link", { name: MARKETING_NAV_LOGIN.label })).toBeNull();
     expect(screen.queryByRole("link", { name: "Sign up to build your galaxy →" })).toBeNull();
     expect(screen.queryByRole("link", { name: "← My constellation" })).toBeNull();

@@ -154,6 +154,20 @@ describe("MarketingNav disclosure behavior", () => {
     expect(screen.getAllByRole("menu")).toHaveLength(1);
     expect(within(screen.getByRole("menu")).getByRole("menuitem", { name: "Learn hub" })).toBeTruthy();
   });
+
+  it("closes the mobile drawer on outside mousedown", () => {
+    render(
+      <>
+        <MarketingNav />
+        <main data-testid="outside">Content</main>
+      </>,
+    );
+    const trigger = screen.getByRole("button", { name: "Open menu" });
+    fireEvent.click(trigger);
+    expect(trigger.getAttribute("aria-expanded")).toBe("true");
+    fireEvent.mouseDown(screen.getByTestId("outside"));
+    expect(trigger.getAttribute("aria-expanded")).toBe("false");
+  });
 });
 
 describe("MarketingNav active states", () => {

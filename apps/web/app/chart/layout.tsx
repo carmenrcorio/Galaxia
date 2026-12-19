@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
+import { MarketingNavShell } from "../../components/marketing/marketing-nav-shell";
 import { DESCRIPTION, TITLE } from "./chart-seo";
 
 /**
@@ -38,5 +39,10 @@ export const metadata: Metadata = {
 };
 
 export default function ChartLayout({ children }: { children: ReactNode }) {
-  return children;
+  return (
+    <>
+      <MarketingNavShell />
+      {children}
+    </>
+  );
 }

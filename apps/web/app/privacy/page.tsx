@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
+import { CosmicBackground } from "../../components/cosmic-background";
 import { LegalDocument } from "../../components/legal-document";
+import { MarketingNavShell } from "../../components/marketing/marketing-nav-shell";
 import { WebPageJsonLd } from "../../components/marketing/webpage-json-ld";
 import { readLegalMarkdown } from "../../lib/legal-content";
 
@@ -38,11 +40,13 @@ export const metadata: Metadata = {
 export default function PrivacyPage() {
   const markdown = readLegalMarkdown("privacy-policy.md");
   return (
-    <>
+    <div style={{ position: "relative", minHeight: "100vh" }}>
+      <CosmicBackground />
       <WebPageJsonLd path="/privacy" name={TITLE} description={DESCRIPTION} />
-      <main className="container legal-page">
+      <MarketingNavShell />
+      <main className="container legal-page" style={{ position: "relative", zIndex: 2 }}>
         <LegalDocument markdown={markdown} />
       </main>
-    </>
+    </div>
   );
 }

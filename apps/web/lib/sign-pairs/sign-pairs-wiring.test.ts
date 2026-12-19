@@ -2,7 +2,13 @@ import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { LEARN_HUB_LINKS } from "../learn-copy";
-import { FEATURE_TEASER_LINKS, MARKETING_NAV_LINKS, RELATED_LINKS, SITE_FOOTER_LINKS } from "../nav-links";
+import {
+  FEATURE_TEASER_LINKS,
+  MARKETING_NAV_TRY_IT_MENU,
+  marketingNavLeafHrefs,
+  RELATED_LINKS,
+  SITE_FOOTER_LINKS,
+} from "../nav-links";
 
 const REPO = join(__dirname, "..", "..", "..", "..");
 
@@ -30,9 +36,11 @@ describe("sign-pairs routes and sitemap wiring", () => {
     expect(jsonLd).toContain('"@type": "Article"');
   });
 
-  it("does not add sign-pairs to primary nav", () => {
-    const hrefs = MARKETING_NAV_LINKS.map((l) => l.href);
-    expect(hrefs).not.toContain("/sign-pairs");
+  it("lists sign-pairs only inside the Try it menu, not as a top-level header link", () => {
+    expect(marketingNavLeafHrefs()).toContain("/sign-pairs");
+    expect(MARKETING_NAV_TRY_IT_MENU.items.map((link) => link.href)).toContain("/sign-pairs");
+    const nav = read("apps/web/components/marketing/marketing-nav.tsx");
+    expect(nav).not.toMatch(/href=\{?["']\/sign-pairs["']\}?[^\n]*Try it/);
   });
 
   it("links sign-pairs from footer, learn hub, homepage teasers, and chart compare related links", () => {

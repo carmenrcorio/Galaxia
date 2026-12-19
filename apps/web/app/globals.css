@@ -1682,6 +1682,111 @@ select.field--rect.field--placeholder {
   transition: color .25s;
 }
 .app-nav-link:hover { color: var(--cream); }
+.app-nav-link--active,
+.app-nav-drawer-link--active { color: var(--cream); }
+
+/* Marketing header: tighter gaps so 860px-1440px rows stay on one line. */
+.marketing-nav-links {
+  flex-wrap: nowrap;
+  gap: clamp(10px, 1.6vw, 22px);
+}
+.marketing-nav-links .pill-link,
+.marketing-nav-links .pill-link--gold {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+@media (min-width: 861px) and (max-width: 1100px) {
+  .marketing-nav-links .app-nav-link,
+  .marketing-nav-links .marketing-nav-dropdown__trigger {
+    font-size: .8rem;
+  }
+  .marketing-nav-links .pill-link,
+  .marketing-nav-links .pill-link--gold {
+    padding: 8px 14px;
+    font-size: .8rem;
+  }
+}
+
+.marketing-nav-dropdown {
+  position: relative;
+  flex-shrink: 0;
+}
+.marketing-nav-dropdown__trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: var(--mist);
+  font-size: .86rem;
+  font-weight: 500;
+  letter-spacing: .01em;
+  line-height: 1.2;
+  cursor: pointer;
+  transition: color .25s;
+  white-space: nowrap;
+  vertical-align: middle;
+}
+.marketing-nav-dropdown__trigger:hover,
+.marketing-nav-dropdown__trigger:focus-visible {
+  color: var(--cream);
+}
+.marketing-nav-dropdown__trigger--active { color: var(--cream); }
+.marketing-nav-dropdown__trigger:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+.marketing-nav-dropdown__chevron {
+  flex-shrink: 0;
+  transition: transform .2s;
+}
+.marketing-nav-dropdown__chevron--open { transform: rotate(180deg); }
+.marketing-nav-dropdown__panel {
+  position: absolute;
+  top: calc(100% + 10px);
+  left: 0;
+  z-index: 50;
+  min-width: 210px;
+  padding: 8px;
+  display: grid;
+  gap: 2px;
+  /* Same glass recipe as .glass-card, with a denser base so blog headlines do not bleed through. */
+  background: linear-gradient(165deg, rgba(10,7,23,.94), rgba(10,7,23,.9));
+  box-shadow:
+    0 30px 80px -34px rgba(0,0,0,.7),
+    inset 0 1px 0 rgba(255,255,255,.06);
+}
+.marketing-nav-dropdown__link {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 12px;
+  border-radius: 10px;
+  color: var(--mist);
+  text-decoration: none;
+  font-size: .86rem;
+  font-weight: 500;
+  transition: background .15s, color .15s;
+}
+.marketing-nav-dropdown__link:hover { background: rgba(255,255,255,.06); color: var(--cream); }
+.marketing-nav-dropdown__link--active { color: var(--cream); }
+.marketing-nav-dropdown__link:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: -2px;
+}
+
+.marketing-nav-drawer-group { display: grid; gap: 2px; }
+.marketing-nav-drawer-group__heading {
+  margin-top: 6px;
+  padding: 8px 6px 2px;
+  color: var(--cream);
+  font-size: .78rem;
+  font-weight: 600;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+}
 
 @media (max-width: 860px) {
   .app-nav-links { display: none; }

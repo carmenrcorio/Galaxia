@@ -20,10 +20,13 @@ import {
   THIS_WEEK_HREF,
   TODAY_SKY_HREF,
   FEATURE_TEASER_LINKS,
-  BLOG_HEADER_LINKS,
   MARKETING_NAV_ACTIONS,
   MARKETING_NAV_BRAND_HREF,
+  MARKETING_NAV_LEARN_MENU,
   MARKETING_NAV_LINKS,
+  MARKETING_NAV_TRY_IT_MENU,
+  isMarketingNavMenu,
+  marketingNavLeafHrefs,
   NOT_FOUND_LINKS,
   PUBLISHED_BLOG_POST_HREFS,
   RELATED_LINKS,
@@ -118,7 +121,7 @@ describe("marketing nav hrefs resolve to App Router pages", () => {
   });
 
   it("Quick Chart in the marketing nav points at the live /chart route", () => {
-    const freeChart = MARKETING_NAV_LINKS.find((l) => l.label === "Free chart");
+    const freeChart = MARKETING_NAV_TRY_IT_MENU.items.find((l) => l.label === "Free chart");
     expect(freeChart?.href).toBe("/chart");
     expect(existsSync(join(WEB_APP_DIR, "chart/page.tsx"))).toBe(true);
     expect(existsSync(join(WEB_APP_DIR, "app/chart/page.tsx"))).toBe(false);
@@ -131,7 +134,7 @@ describe("marketing nav hrefs resolve to App Router pages", () => {
     expect(src).toContain("MARKETING_NAV_LOGIN");
     expect(src).toContain("MARKETING_NAV_SIGNUP");
     expect(src).toContain("MARKETING_NAV_BRAND_HREF");
-    expect(src).toMatch(/MARKETING_NAV_LINKS\.map/);
+    expect(src).toMatch(/MARKETING_NAV_LINKS\.map|isMarketingNavMenu/);
     expect(src).not.toMatch(/\/quick-chart/);
     expect(src).not.toMatch(/\/app\/quick-chart/);
 
@@ -141,20 +144,10 @@ describe("marketing nav hrefs resolve to App Router pages", () => {
 });
 
 describe("blog header links", () => {
-  it("places Free chart and Pricing beside Blog, using the marketing nav labels", () => {
-    expect(BLOG_HEADER_LINKS.map((link) => [link.href, link.label])).toEqual([
-      ["/chart", "Free chart"],
-      ["/blog", "Blog"],
-      ["/pricing", "Pricing"]
-    ]);
-    for (const link of BLOG_HEADER_LINKS) {
-      const marketing = MARKETING_NAV_LINKS.find((item) => item.href === link.href);
-      expect(marketing).toEqual(link);
-      assertHrefResolves(link.href, "blog header");
-    }
+  it("renders the marketing nav shell so blog surfaces match the public header", () => {
     const src = readFileSync(join(WEB_ROOT, "components/blog/blog-header.tsx"), "utf8");
-    expect(src).toContain("BLOG_HEADER_LINKS");
-    expect(src).toMatch(/BLOG_HEADER_LINKS\.map/);
+    expect(src).toContain("MarketingNavShell");
+    expect(src).not.toContain("BLOG_HEADER_LINKS");
   });
 });
 
@@ -257,25 +250,37 @@ describe("retired Quick Chart paths redirect in next.config", () => {
 describe("nav config still includes the non-Quick-Chart entries", () => {
   it("keeps marketing labels and action hrefs", () => {
     expect(MARKETING_NAV_BRAND_HREF).toBe("/");
-    expect(MARKETING_NAV_LINKS.map((l) => l.href)).toEqual([
+    expect(MARKETING_NAV_LINKS.map((item) => (isMarketingNavMenu(item) ? item.label : item.label))).toEqual([
+      "How it works",
+      "Your people",
+      "Ask Vela",
+      "Try it",
+      "Learn",
+      "Pricing",
+    ]);
+    expect(marketingNavLeafHrefs()).toEqual([
       "/why-galaxia",
       "/generations",
       "/meet-vela",
       "/chart",
-      "/blog",
+      "/chart/compare",
+      "/sign-pairs",
       "/learn",
+      "/blog",
+      "/glossary",
       "/pricing",
     ]);
-    expect(MARKETING_NAV_ACTIONS.map((l) => l.href)).toEqual(["/login", "/signup"]);
-    expect(MARKETING_NAV_LINKS.map((l) => l.label)).toEqual([
-      "How it works",
-      "Your people",
-      "Ask Vela",
+    expect(MARKETING_NAV_TRY_IT_MENU.items.map((l) => l.label)).toEqual([
       "Free chart",
-      "Blog",
-      "Learn",
-      "Pricing",
+      "Compare charts",
+      "Sign pairs",
     ]);
+    expect(MARKETING_NAV_LEARN_MENU.items.map((l) => l.label)).toEqual([
+      "Learn hub",
+      "Blog",
+      "Glossary",
+    ]);
+    expect(MARKETING_NAV_ACTIONS.map((l) => l.href)).toEqual(["/login", "/signup"]);
   });
 
   it("keeps app labels and the Account action", () => {

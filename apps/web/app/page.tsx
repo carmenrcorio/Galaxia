@@ -10,11 +10,13 @@ import { Hero } from "../components/marketing/hero";
 import { MarketingNavShell } from "../components/marketing/marketing-nav-shell";
 import { RevealObserver } from "../components/marketing/reveal-observer";
 import { SiteFooter } from "../components/marketing/site-footer";
-import { HOMEPAGE_DESCRIPTION, HOMEPAGE_TITLE } from "../lib/homepage-seo";
+import { HOMEPAGE_DESCRIPTION, HOMEPAGE_META_DESCRIPTION, HOMEPAGE_TITLE } from "../lib/homepage-seo";
+import { HOMEPAGE_FAQ_JSON_LD } from "../lib/homepage-faq-json-ld";
 import { SOFTWARE_APPLICATION_JSON_LD } from "../lib/homepage-software-application-json-ld";
 
 const TITLE = HOMEPAGE_TITLE;
-const DESCRIPTION = HOMEPAGE_DESCRIPTION;
+const META_DESCRIPTION = HOMEPAGE_META_DESCRIPTION;
+const SOCIAL_DESCRIPTION = HOMEPAGE_DESCRIPTION;
 
 /**
  * Page-specific metadata for `/` — the link every launch post (Reddit, etc.)
@@ -27,13 +29,13 @@ const DESCRIPTION = HOMEPAGE_DESCRIPTION;
  */
 export const metadata: Metadata = {
   title: TITLE,
-  description: DESCRIPTION,
+  description: META_DESCRIPTION,
   alternates: {
     canonical: "/"
   },
   openGraph: {
     title: TITLE,
-    description: DESCRIPTION,
+    description: SOCIAL_DESCRIPTION,
     siteName: "Galaxia",
     type: "website",
     url: "/",
@@ -42,7 +44,7 @@ export const metadata: Metadata = {
   twitter: {
     card: "summary_large_image",
     title: TITLE,
-    description: DESCRIPTION,
+    description: SOCIAL_DESCRIPTION,
     images: [{ url: "/og-image.png", width: 1200, height: 630, alt: "Galaxia: astrology to understand the people in your life" }]
   }
 };
@@ -71,7 +73,7 @@ export const metadata: Metadata = {
 export default function HomePage() {
   return (
     <div style={{ position: "relative", minHeight: "100vh" }}>
-      <JsonLd data={SOFTWARE_APPLICATION_JSON_LD} />
+      <JsonLd data={[SOFTWARE_APPLICATION_JSON_LD, HOMEPAGE_FAQ_JSON_LD]} />
       <CosmicBackground />
       <RevealObserver />
       <HashRedirect />

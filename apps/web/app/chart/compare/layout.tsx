@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
+import { WebPageJsonLd } from "../../../components/marketing/webpage-json-ld";
 import { SITE_OG_ALT } from "../../../lib/brand-copy";
 
 /**
@@ -38,5 +39,10 @@ export const metadata: Metadata = {
 };
 
 export default function ChartCompareLayout({ children }: { children: ReactNode }) {
-  return children;
+  return (
+    <>
+      <WebPageJsonLd path="/chart/compare" name={TITLE} description={DESCRIPTION} />
+      {children}
+    </>
+  );
 }

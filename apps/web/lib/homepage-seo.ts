@@ -19,6 +19,13 @@ export const HOMEPAGE_DESCRIPTION =
   "Your Life. Your People. Your Galaxy. Galaxia computes the real birth chart of everyone in your life (your partner, your parents, your friends, the ones you have lost) and tells you what each of them needs from you. Real astrology, plain language, no horoscopes.";
 
 /**
+ * Shorter meta description for Google result snippets (~150 chars). Social
+ * previews keep the full `HOMEPAGE_DESCRIPTION`.
+ */
+export const HOMEPAGE_META_DESCRIPTION =
+  "Real birth charts for everyone in your life (partner, parents, friends) and what each needs from you. Real astrology, plain language, no horoscopes.";
+
+/**
  * Accurate SoftwareApplication JSON-LD description. Same claim as the
  * page description, without the tagline prefix.
  */

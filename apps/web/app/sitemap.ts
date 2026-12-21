@@ -1,6 +1,7 @@
 import type { MetadataRoute } from "next";
 import { publicEnv } from "../lib/env";
 import { BLOG_CATEGORIES, getPublishedPosts } from "../lib/blog";
+import { sitemapEntryForRoute } from "../lib/sitemap-priority";
 import { signPairSitemapPaths } from "../lib/sign-pairs/sitemap-paths";
 
 // Same window as /blog and /[slug]. Without this, Next caches sitemap.xml
@@ -68,15 +69,19 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   return [
     ...routes.map((route) => ({
       url: `${SITE_URL}${route}`,
-      lastModified: new Date()
+      lastModified: new Date(),
+      ...sitemapEntryForRoute(route),
     })),
     ...signPairs.map((route) => ({
       url: `${SITE_URL}${route}`,
-      lastModified: new Date()
+      lastModified: new Date(),
+      ...sitemapEntryForRoute(route),
     })),
     ...posts.map((post) => ({
       url: `${SITE_URL}/${post.slug}`,
-      lastModified: post.publishedAt ? new Date(post.publishedAt) : new Date()
+      lastModified: post.publishedAt ? new Date(post.publishedAt) : new Date(),
+      changeFrequency: "monthly" as const,
+      priority: 0.8,
     }))
   ];
 }

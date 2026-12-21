@@ -20,7 +20,7 @@ export const INLINE_CTA_EXCLUDED_SLUGS = [
   "colleague-you-cannot-read"
 ] as const;
 
-export type BlogCtaHref = "/chart" | "/chart/compare" | "/generations";
+export type BlogCtaHref = "/chart" | "/chart/compare" | "/generations" | "/pricing";
 
 export interface BlogClosingCta {
   heading: string;
@@ -39,7 +39,7 @@ const MEMORIAL_SLUGS = new Set(["reading-chart-of-someone-who-died"]);
 
 /** FOUNDER-REVIEW */
 export function postCtaHref(slug: string, _category?: BlogCategorySlug): BlogCtaHref {
-  if (slug === "nobody-has-your-grandmother") return "/generations";
+  if (slug === "nobody-has-your-grandmother") return "/pricing";
   if (MEMORIAL_SLUGS.has(slug)) return "/chart";
   if (slug.includes("synastry")) return "/chart/compare";
   return "/chart";
@@ -48,10 +48,10 @@ export function postCtaHref(slug: string, _category?: BlogCategorySlug): BlogCta
 /** FOUNDER-REVIEW */
 export function introCtaForSlug(slug: string, category: BlogCategorySlug): BlogIntroCta {
   const href = postCtaHref(slug, category);
-  if (href === "/generations") {
+  if (href === "/pricing") {
     return {
       body: "Add your family to one constellation and see how generations overlap.",
-      button: "Map your family free for 14 days",
+      button: "See plans and add your family",
       href
     };
   }
@@ -86,11 +86,11 @@ const CHART_FREE: BlogClosingCta = {
 };
 
 /** FOUNDER-REVIEW */
-const GENERATIONS_CLOSE: BlogClosingCta = {
+const PRICING_FAMILY_CLOSE: BlogClosingCta = {
   heading: "Chart everyone who matters",
   body: "Add parents, siblings, and the people you have lost. Galaxia maps how generations overlap in one place.",
-  button: "Add your family free for 14 days",
-  href: "/generations"
+  button: "See plans and add your family",
+  href: "/pricing"
 };
 
 /** FOUNDER-REVIEW: timely and sensitive variants. */
@@ -121,7 +121,8 @@ const CLOSING_BY_SLUG: Record<string, Partial<BlogClosingCta>> = {
 };
 
 function closingBaseForHref(href: BlogCtaHref): BlogClosingCta {
-  if (href === "/generations") return { ...GENERATIONS_CLOSE };
+  if (href === "/pricing") return { ...PRICING_FAMILY_CLOSE };
+  if (href === "/generations") return { ...PRICING_FAMILY_CLOSE, href: "/generations" };
   if (href === "/chart/compare") return { ...COMPARE_CHARTS_CLOSING_CTA };
   return { ...CHART_FREE };
 }

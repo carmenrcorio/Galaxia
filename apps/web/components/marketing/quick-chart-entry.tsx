@@ -130,7 +130,7 @@ export function QuickChartEntry() {
             name={trimmedName || undefined}
             birthDate={result.birthDate}
             birthPrecision="date"
-            signupHref="/signup"
+            signupHref="/pricing"
             className="quick-chart-entry-reveal"
           />
           {chartData && fullChartHref ? (

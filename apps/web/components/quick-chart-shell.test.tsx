@@ -2,7 +2,7 @@
 
 import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { MARKETING_NAV_LOGIN, MARKETING_NAV_SIGNUP } from "../lib/nav-links";
+import { MARKETING_NAV_GET_STARTED, MARKETING_NAV_LOGIN } from "../lib/nav-links";
 import { QuickChartShell } from "./quick-chart-shell";
 
 vi.mock("next/link", () => ({
@@ -39,8 +39,8 @@ describe("QuickChartShell logged-out funnel", () => {
         <p>form</p>
       </QuickChartShell>,
     );
-    const signup = screen.getByRole("link", { name: "Sign up to build your galaxy →" });
-    expect(signup.getAttribute("href")).toBe(MARKETING_NAV_SIGNUP.href);
+    const signup = screen.getByRole("link", { name: `${MARKETING_NAV_GET_STARTED.label} →` });
+    expect(signup.getAttribute("href")).toBe(MARKETING_NAV_GET_STARTED.href);
     expect(screen.queryByRole("link", { name: MARKETING_NAV_LOGIN.label })).toBeNull();
     expect(screen.queryByRole("navigation")).toBeNull();
     expect(screen.queryByText("Home")).toBeNull();
@@ -56,7 +56,7 @@ describe("QuickChartShell signed-in product chrome", () => {
     );
     expect(screen.queryByRole("navigation")).toBeNull();
     expect(screen.queryByRole("link", { name: MARKETING_NAV_LOGIN.label })).toBeNull();
-    expect(screen.queryByRole("link", { name: "Sign up to build your galaxy →" })).toBeNull();
+    expect(screen.queryByRole("link", { name: `${MARKETING_NAV_GET_STARTED.label} →` })).toBeNull();
     expect(screen.queryByRole("link", { name: "← My constellation" })).toBeNull();
   });
 });

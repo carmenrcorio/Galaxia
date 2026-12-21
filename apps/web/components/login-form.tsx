@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 import { getSiteUrlFromRequestOrigin } from "../lib/env";
-import { signupWithNextHref } from "../lib/nav-links";
+import { MARKETING_NAV_GET_STARTED, signupWithNextHref } from "../lib/nav-links";
 import { safeNextPath } from "../lib/safe-next-path";
 import { createSupabaseBrowserClient } from "../lib/supabase/client";
 
@@ -114,17 +114,17 @@ export function LoginForm({ nextPath }: { nextPath: string }) {
         {status === "reset-sent" ? <p className="success">Check your email for a reset link.</p> : null}
         {error ? <p className="error">{error}</p> : null}
       </div>
-      {/* FOUNDER-REVIEW: "No account? Start 14 days free" */}
+      {/* FOUNDER-REVIEW: "No account? Get started" (pricing); keep next= on signup when mid-flow. */}
       <p className="muted">
         No account?{" "}
         <Link
           href={
             (nextPath && nextPath !== "/start"
               ? signupWithNextHref(safeNextPath(nextPath))
-              : "/signup") as never
+              : MARKETING_NAV_GET_STARTED.href) as never
           }
         >
-          Start 14 days free
+          {nextPath && nextPath !== "/start" ? "Create an account" : MARKETING_NAV_GET_STARTED.label}
         </Link>
       </p>
     </div>

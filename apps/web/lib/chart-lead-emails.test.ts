@@ -38,8 +38,8 @@ describe("chartLeadDripEmail", () => {
     expect(email.subject).toBe("What your Moon sign says about how you love");
     expect(email.html).toContain(chartCopy.moon.statement);
     expect(email.html).toContain(chartCopy.moon.reading);
-    expect(email.html).toContain('href="https://galaxiamea.com/signup"');
-    expect(email.html).toContain("Start 14 days free");
+    expect(email.html).toContain('href="https://galaxiamea.com/pricing"');
+    expect(email.html).toContain("Get started");
   });
 
   it("renders Mercury, Mars, and the Compare CTA for day 3", () => {
@@ -51,12 +51,12 @@ describe("chartLeadDripEmail", () => {
     expect(email.html).toContain("Compare two charts");
   });
 
-  it("renders the relationship pitch and start-free CTA for day 7", () => {
+  it("renders the relationship pitch and paid-first CTA for day 7", () => {
     const email = render(3);
     expect(email.subject).toBe("One chart is interesting. Two is where it gets real.");
     expect(email.html).toContain("A relationship appears when two charts meet");
-    expect(email.html).toContain('href="https://galaxiamea.com/signup"');
-    expect(email.html).toContain("Start free");
+    expect(email.html).toContain('href="https://galaxiamea.com/pricing"');
+    expect(email.html).toContain("Get started");
   });
 
   for (const step of [1, 2, 3] as const) {

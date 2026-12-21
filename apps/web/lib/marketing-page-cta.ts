@@ -18,13 +18,13 @@ export const HOMEPAGE_ATF_CTA: MarketingPageCta = {
 export const WHY_GALAXIA_ATF_CTA: MarketingPageCta = HOMEPAGE_ATF_CTA;
 
 export const GENERATIONS_ATF_CTA: MarketingPageCta = {
-  label: "Add your family, free for 14 days",
-  href: "/signup"
+  label: "See plans and add your family",
+  href: "/pricing"
 };
 
 export const MEET_VELA_ATF_CTA: MarketingPageCta = {
-  label: "Ask Vela about your chart",
-  href: "/signup"
+  label: "See plans and ask Vela",
+  href: "/pricing"
 };
 
 export const SECURITY_ATF_CTA: MarketingPageCta = {

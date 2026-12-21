@@ -23,7 +23,7 @@ import type { EmailCopy } from "./email-copy";
 import { emphasizeParagraphHtml, fillTemplate, trialTemplateVars } from "./email-copy";
 import { emailCtaHref, type EmailCtaPathKey, type TrialEmailKind } from "./email-kinds";
 import { trackingPixelHtml } from "./email-tracking";
-import { CHART_MODE_COMPARE, EMAIL_PATHS, MARKETING_NAV_SIGNUP } from "./nav-links";
+import { CHART_MODE_COMPARE, EMAIL_PATHS, MARKETING_NAV_GET_STARTED } from "./nav-links";
 import type { ChartLeadChartCopy, ChartLeadDripStep } from "./chart-lead-drip";
 
 export type { TrialEmailKind } from "./email-kinds";
@@ -539,12 +539,12 @@ export function chartLeadDripEmail(d: ChartLeadDripEmailData): RenderedEmail {
     const preview = "The way care reaches this chart.";
     // FOUNDER-REVIEW: "Hi there,"
     // FOUNDER-REVIEW: "The Moon describes what helps care feel safe, familiar, and real. It is one piece of how this chart gives and receives closeness."
-    // FOUNDER-REVIEW: "Start 14 days free"
+    // FOUNDER-REVIEW: "Get started" (paid-first pricing)
     const body = p("Hi there,") +
       p(d.chartCopy.moon.statement) +
       p(d.chartCopy.moon.reading) +
       p("The Moon describes what helps care feel safe, familiar, and real. It is one piece of how this chart gives and receives closeness.") +
-      button("Start 14 days free", `${d.siteUrl}${MARKETING_NAV_SIGNUP.href}`) +
+      button(MARKETING_NAV_GET_STARTED.label, `${d.siteUrl}${MARKETING_NAV_GET_STARTED.href}`) +
       complianceFooterHtml(d.unsubscribeUrl, CHART_LEAD_FOOTER_REASON);
     const text = [
       "Hi there,",
@@ -555,7 +555,7 @@ export function chartLeadDripEmail(d: ChartLeadDripEmailData): RenderedEmail {
       "",
       "The Moon describes what helps care feel safe, familiar, and real. It is one piece of how this chart gives and receives closeness.",
       "",
-      `Start 14 days free: ${d.siteUrl}${MARKETING_NAV_SIGNUP.href}`,
+      `${MARKETING_NAV_GET_STARTED.label}: ${d.siteUrl}${MARKETING_NAV_GET_STARTED.href}`,
       "",
       complianceFooterText(d.unsubscribeUrl, CHART_LEAD_FOOTER_REASON),
     ].join("\n");
@@ -609,7 +609,7 @@ export function chartLeadDripEmail(d: ChartLeadDripEmailData): RenderedEmail {
   const body = p("Hi there,") +
     p("A single chart can describe how one person is built. A relationship appears when two charts meet: where communication flows, where conflict catches, and what each person needs from the other.") +
     p("That is what Galaxia is built to show. Add the people who matter and compare the real charts between you.") +
-    button("Start free", `${d.siteUrl}${MARKETING_NAV_SIGNUP.href}`) +
+    button(MARKETING_NAV_GET_STARTED.label, `${d.siteUrl}${MARKETING_NAV_GET_STARTED.href}`) +
     complianceFooterHtml(d.unsubscribeUrl, CHART_LEAD_FOOTER_REASON);
   const text = [
     "Hi there,",
@@ -618,7 +618,7 @@ export function chartLeadDripEmail(d: ChartLeadDripEmailData): RenderedEmail {
     "",
     "That is what Galaxia is built to show. Add the people who matter and compare the real charts between you.",
     "",
-    `Start free: ${d.siteUrl}${MARKETING_NAV_SIGNUP.href}`,
+    `${MARKETING_NAV_GET_STARTED.label}: ${d.siteUrl}${MARKETING_NAV_GET_STARTED.href}`,
     "",
     complianceFooterText(d.unsubscribeUrl, CHART_LEAD_FOOTER_REASON),
   ].join("\n");

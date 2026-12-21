@@ -45,11 +45,11 @@ describe("LoginForm password recovery", () => {
     expect(await screen.findByText("Check your email for a reset link.")).toBeTruthy();
   });
 
-  it("links the free-trial signup copy to signup", () => {
+  it("links logged-out visitors to pricing by default", () => {
     render(<LoginForm nextPath="/start" />);
 
-    const signup = screen.getByRole("link", { name: "Start 14 days free" });
-    expect(signup.getAttribute("href")).toBe("/signup");
-    expect(signup.parentElement?.textContent).toBe("No account? Start 14 days free");
+    const signup = screen.getByRole("link", { name: "Get started" });
+    expect(signup.getAttribute("href")).toBe("/pricing");
+    expect(signup.parentElement?.textContent).toBe("No account? Get started");
   });
 });

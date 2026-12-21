@@ -20,6 +20,7 @@ import { type NatalChart } from "@galaxia/astro";
 import { isMinorForSafety } from "@galaxia/core";
 import Link from "next/link";
 import type { Route } from "next";
+import { MARKETING_NAV_GET_STARTED } from "../lib/nav-links";
 import type { CSSProperties } from "react";
 import { ChartMethodologyLink } from "./chart-methodology-link";
 import { FlipSignCards } from "./flip-sign-cards";
@@ -89,7 +90,7 @@ export function NatalSignReveal({
       {signupHref ? (
         <div className="natal-sign-reveal__signup" style={{ marginTop: 4, marginBottom: rising ? 0 : 10 }}>
                     <Link href={signupHref as Route} className="btn-primary">
-            Start 14 days free
+            {MARKETING_NAV_GET_STARTED.label}
           </Link>
         </div>
       ) : null}

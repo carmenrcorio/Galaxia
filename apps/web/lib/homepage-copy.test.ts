@@ -1,7 +1,13 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { HOMEPAGE_DESCRIPTION, HOMEPAGE_JSON_LD_DESCRIPTION, HOMEPAGE_TAGLINE, HOMEPAGE_TITLE } from "./homepage-seo";
+import {
+  HOMEPAGE_DESCRIPTION,
+  HOMEPAGE_JSON_LD_DESCRIPTION,
+  HOMEPAGE_META_DESCRIPTION,
+  HOMEPAGE_TAGLINE,
+  HOMEPAGE_TITLE,
+} from "./homepage-seo";
 import { FEATURE_TEASER_LINKS, HERO_HOW_IT_WORKS, MARKETING_NAV_LOGIN, MARKETING_NAV_SIGNUP } from "./nav-links";
 
 const WEB_ROOT = join(__dirname, "..");
@@ -25,6 +31,9 @@ describe("homepage outcome-led copy", () => {
     expect(HOMEPAGE_TITLE.includes("\u2014")).toBe(false);
     expect(HOMEPAGE_DESCRIPTION.includes("\u2014")).toBe(false);
     expect(HOMEPAGE_JSON_LD_DESCRIPTION.includes("\u2014")).toBe(false);
+    expect(HOMEPAGE_META_DESCRIPTION.length).toBeLessThanOrEqual(160);
+    expect(HOMEPAGE_META_DESCRIPTION.includes("\u2014")).toBe(false);
+    expect(read("app/page.tsx")).toContain("HOMEPAGE_META_DESCRIPTION");
   });
 
   it("renders the headline, unified value proposition, and how-it-works cue", () => {

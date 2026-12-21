@@ -2,7 +2,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { HOMEPAGE_FAQ_ITEMS } from "./faq-copy";
-import { HOMEPAGE_DESCRIPTION } from "./homepage-seo";
+import { HOMEPAGE_META_DESCRIPTION } from "./homepage-seo";
 
 const REPO_ROOT = join(__dirname, "..", "..", "..");
 
@@ -21,6 +21,7 @@ const INDEXABLE_STATIC_PAGES: Array<{
   /** Route file must include WebPageJsonLd, JsonLd WebPage, or pair/article schema */
   expectsStructuredData?: boolean;
   structuredDataFile?: string;
+  structuredDataExtra?: string;
 }> = [
   { route: "/", file: "apps/web/app/page.tsx", expectsStructuredData: true },
   { route: "/why-galaxia", file: "apps/web/app/why-galaxia/page.tsx", expectsStructuredData: true },
@@ -29,7 +30,12 @@ const INDEXABLE_STATIC_PAGES: Array<{
   { route: "/for-work", file: "apps/web/app/for-work/page.tsx", expectsStructuredData: true },
   { route: "/press", file: "apps/web/app/press/page.tsx", expectsStructuredData: true },
   { route: "/security", file: "apps/web/app/security/page.tsx", expectsStructuredData: true },
-  { route: "/pricing", file: "apps/web/app/pricing/page.tsx", expectsStructuredData: true },
+  {
+    route: "/pricing",
+    file: "apps/web/app/pricing/page.tsx",
+    expectsStructuredData: true,
+    structuredDataExtra: "PRICING_JSON_LD",
+  },
   { route: "/blog", file: "apps/web/app/blog/page.tsx", expectsStructuredData: true },
   { route: "/glossary", file: "apps/web/app/glossary/page.tsx", expectsStructuredData: true },
   { route: "/learn", file: "apps/web/app/learn/page.tsx", expectsStructuredData: true },
@@ -108,16 +114,16 @@ describe("sitemap priority and changeFrequency", () => {
 });
 
 describe("indexable static pages — metadata and structured data", () => {
-  for (const { route, file, expectsStructuredData, structuredDataFile } of INDEXABLE_STATIC_PAGES) {
+  for (const { route, file, expectsStructuredData, structuredDataFile, structuredDataExtra } of INDEXABLE_STATIC_PAGES) {
     it(`${route} (${file}) declares title, description, and canonical`, () => {
       expect(existsSync(join(REPO_ROOT, file))).toBe(true);
       const src = readRoute(file);
       expect(src).toMatch(/export const metadata:\s*Metadata/);
       expect(src).toMatch(/alternates:\s*\{[^}]*canonical:/);
       if (route === "/") {
-        expect(src).toContain("HOMEPAGE_DESCRIPTION");
-        expect(HOMEPAGE_DESCRIPTION.length).toBeGreaterThan(40);
-        expect(HOMEPAGE_DESCRIPTION.length).toBeLessThanOrEqual(META_DESCRIPTION_MAX);
+        expect(src).toContain("HOMEPAGE_META_DESCRIPTION");
+        expect(HOMEPAGE_META_DESCRIPTION.length).toBeGreaterThan(40);
+        expect(HOMEPAGE_META_DESCRIPTION.length).toBeLessThanOrEqual(160);
       } else {
         const desc = extractDescription(src);
         expect(desc, `missing description in ${file}`).toBeTruthy();
@@ -134,6 +140,9 @@ describe("indexable static pages — metadata and structured data", () => {
           src.includes("SOFTWARE_APPLICATION_JSON_LD") ||
           src.includes("HOMEPAGE_FAQ_JSON_LD");
         expect(hasWebPage).toBe(true);
+        if (structuredDataExtra) {
+          expect(src).toContain(structuredDataExtra);
+        }
       });
     }
   }

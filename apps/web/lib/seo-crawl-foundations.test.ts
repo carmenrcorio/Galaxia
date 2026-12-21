@@ -145,7 +145,7 @@ describe("/chart and /chart/compare stay client components with their page UI un
 describe("homepage meta description", () => {
   it("uses the shared outcome-led homepage description", () => {
     const src = readRoute("apps/web/app/page.tsx");
-    expect(src).toContain("HOMEPAGE_DESCRIPTION");
+    expect(src).toContain("HOMEPAGE_META_DESCRIPTION");
     const seo = readRoute("apps/web/lib/homepage-seo.ts");
     const match = seo.match(/export const HOMEPAGE_DESCRIPTION =\s*\n\s*"([^"]+)"/);
     expect(match?.[1]).toBe(

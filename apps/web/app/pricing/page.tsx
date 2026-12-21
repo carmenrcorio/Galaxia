@@ -9,8 +9,10 @@ import { MarketingAtfCta } from "../../components/marketing/marketing-atf-cta";
 import { SectionPageIntro } from "../../components/marketing/section-page-intro";
 import { PRICING_ATF_CTA } from "../../lib/marketing-page-cta";
 import { SiteFooter } from "../../components/marketing/site-footer";
+import { JsonLd } from "../../components/seo/json-ld";
 import { WebPageJsonLd } from "../../components/marketing/webpage-json-ld";
 import { RELATED_LINKS } from "../../lib/nav-links";
+import { PRICING_JSON_LD } from "../../lib/pricing-json-ld";
 
 const TITLE = "Galaxia Pricing";
 const DESCRIPTION =
@@ -46,6 +48,7 @@ export default function PricingPage() {
   return (
     <div style={{ position: "relative", minHeight: "100vh" }}>
       <WebPageJsonLd path="/pricing" name={TITLE} description={DESCRIPTION} />
+      <JsonLd data={PRICING_JSON_LD} />
       <CosmicBackground />
       <RevealObserver />
       <MarketingNavShell />

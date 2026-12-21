@@ -58,8 +58,20 @@ export function marketingNavLeafHrefs(items: readonly MarketingNavItem[] = MARKE
 }
 
 export const MARKETING_NAV_LOGIN: NavLink = { href: "/login", label: "Log in" };
-export const MARKETING_NAV_SIGNUP: NavLink = { href: "/signup", label: "Start 14 days free" };
-export const MARKETING_NAV_ACTIONS: NavLink[] = [MARKETING_NAV_LOGIN, MARKETING_NAV_SIGNUP];
+
+/** Account creation. Checkout may follow signup → welcome → subscribe/paywall. */
+export const SIGNUP_HREF = "/signup";
+
+/** Logged-out primary marketing CTA (nav, closers). Paid-first: plans before trial copy. */
+export const MARKETING_NAV_GET_STARTED: NavLink = { href: "/pricing", label: "Get started" };
+
+/** @deprecated Prefer MARKETING_NAV_GET_STARTED in UI; name kept for wiring tests. */
+export const MARKETING_NAV_SIGNUP: NavLink = MARKETING_NAV_GET_STARTED;
+
+/** Pricing card subscribe — account required before RevenueCat checkout. */
+export const PRICING_SUBSCRIBE_CTA: NavLink = { href: SIGNUP_HREF, label: "Subscribe" };
+
+export const MARKETING_NAV_ACTIONS: NavLink[] = [MARKETING_NAV_LOGIN, MARKETING_NAV_GET_STARTED];
 
 export const APP_NAV_BRAND_HREF = "/app";
 
@@ -220,7 +232,7 @@ export function captureMomentHref(personId?: string | null): string {
 
 /** Logged-out Quick Chart save: carry birth data through signup into /welcome. */
 export function signupWithNextHref(nextPath: string): string {
-  return `${MARKETING_NAV_SIGNUP.href}?next=${encodeURIComponent(nextPath)}`;
+  return `${SIGNUP_HREF}?next=${encodeURIComponent(nextPath)}`;
 }
 
 /** Inverse of signupWithNextHref: keep `next` when the visitor flips to login. */
@@ -273,8 +285,10 @@ export function ctaInternalHrefs(): string[] {
   return uniqueHrefs([
     ...Object.values(RELATED_LINKS).flatMap((links) => links.map((l) => l.href)),
     ...FEATURE_TEASER_LINKS.map((l) => l.href),
-    MARKETING_NAV_SIGNUP.href,
+    MARKETING_NAV_GET_STARTED.href,
+    SIGNUP_HREF,
     MARKETING_NAV_LOGIN.href,
+    PRICING_SUBSCRIBE_CTA.href,
     HERO_HOW_IT_WORKS.href,
     FOR_WORK_CHART_CTA.href,
     PRICING_FREE_CHART_CTA.href,

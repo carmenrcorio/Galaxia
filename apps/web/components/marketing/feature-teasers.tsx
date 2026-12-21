@@ -50,7 +50,7 @@ const TEASERS: Teaser[] = [
   {
     eyebrow: "Pricing",
     title: "One honest plan",
-    body: "You add everyone without paying per person. One honest plan is the same everything, 14 days free, no feature tiers.",
+    body: "You add everyone without paying per person. One honest plan at $9.99 per month, same everything, no feature tiers.",
     href: FEATURE_TEASER_LINKS[5].href,
     cta: FEATURE_TEASER_LINKS[5].label
   },

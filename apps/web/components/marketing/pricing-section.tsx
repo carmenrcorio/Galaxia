@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { MARKETING_NAV_SIGNUP, PRICING_FREE_CHART_CTA } from "../../lib/nav-links";
+import { PRICING_FREE_CHART_CTA, PRICING_SUBSCRIBE_CTA } from "../../lib/nav-links";
 
 /**
  * Pricing: one monthly card, matching the paywall. Annual/lifetime SKUs are
@@ -18,11 +18,11 @@ export function PricingSection() {
             </div>
                         <div className="pcard-sub">Billed monthly. 14 days free.</div>
             <Link
-              href={MARKETING_NAV_SIGNUP.href as never}
+              href={PRICING_SUBSCRIBE_CTA.href as never}
               className="btn-primary"
               style={{ marginTop: 18, display: "inline-block" }}
             >
-              {MARKETING_NAV_SIGNUP.label}
+              {PRICING_SUBSCRIBE_CTA.label}
             </Link>
           </div>
         </div>

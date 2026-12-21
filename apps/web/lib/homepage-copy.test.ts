@@ -8,7 +8,7 @@ import {
   HOMEPAGE_TAGLINE,
   HOMEPAGE_TITLE,
 } from "./homepage-seo";
-import { FEATURE_TEASER_LINKS, HERO_HOW_IT_WORKS, MARKETING_NAV_LOGIN, MARKETING_NAV_SIGNUP } from "./nav-links";
+import { FEATURE_TEASER_LINKS, HERO_HOW_IT_WORKS, MARKETING_NAV_GET_STARTED, MARKETING_NAV_LOGIN } from "./nav-links";
 
 const WEB_ROOT = join(__dirname, "..");
 
@@ -73,10 +73,11 @@ describe("homepage outcome-led copy", () => {
     expect(chartIdx).toBeGreaterThan(cueIdx);
     expect(HERO_HOW_IT_WORKS).toEqual({ href: "/#how", label: "See how it works" });
     expect(MARKETING_NAV_LOGIN).toEqual({ href: "/login", label: "Log in" });
-    expect(MARKETING_NAV_SIGNUP.href).toBe("/signup");
+    expect(MARKETING_NAV_GET_STARTED.href).toBe("/pricing");
+    expect(MARKETING_NAV_GET_STARTED.label).toBe("Get started");
     const nav = read("components/marketing/marketing-nav.tsx");
     expect(nav).toContain("{MARKETING_NAV_LOGIN.label}");
-    expect(nav).toContain("{MARKETING_NAV_SIGNUP.label}");
+    expect(nav).toMatch(/MARKETING_NAV_(GET_STARTED|SIGNUP)\.label/);
     const css = read("app/globals.css");
     expect(css).toMatch(
       /\.marketing \.hero-h1 em\.hero-h1__accent\s*\{\s*color:\s*var\(--gold\);/,

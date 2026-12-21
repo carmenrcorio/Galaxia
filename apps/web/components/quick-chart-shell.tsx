@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { MARKETING_NAV_SIGNUP } from "../lib/nav-links";
+import { MARKETING_NAV_GET_STARTED } from "../lib/nav-links";
 import { CosmicBackground } from "./cosmic-background-lazy";
 import { TimezoneSync } from "./timezone-sync";
 import { TrialBanner } from "./trial-banner";
@@ -13,8 +13,8 @@ import { TrialBanner } from "./trial-banner";
  *
  * The chrome is auth-aware. For anonymous visitors (the default, and while the
  * viewer check is still loading) it is EXACTLY the acquisition funnel it has
- * always been: a "Log in" pill and a persistent "Sign up to build your galaxy"
- * footer — not a paywall, never intrusive. For a recognized logged-in user
+ * always been: a quiet paid-first footer link to pricing — not a paywall,
+ * never intrusive. For a recognized logged-in user
  * (`authed`) the marketing chrome is replaced by the in-app shell (AppNav,
  * TrialBanner, TimezoneSync) so they never leave the product. Signup CTAs
  * are not shown to someone who already has an account.
@@ -56,8 +56,8 @@ export function QuickChartShell({
       }}>
         <div className="container" style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 10, flexWrap: "wrap" }}>
           <span style={{ fontFamily: "var(--serif)", fontSize: ".92rem", color: "var(--gold)" }}>Galaxia</span>
-          <Link href={MARKETING_NAV_SIGNUP.href as never} style={{ color: "var(--mist)", fontSize: ".82rem", textDecoration: "none" }}>
-            Sign up to build your galaxy →
+          <Link href={MARKETING_NAV_GET_STARTED.href as never} style={{ color: "var(--mist)", fontSize: ".82rem", textDecoration: "none" }}>
+            {MARKETING_NAV_GET_STARTED.label} →
           </Link>
         </div>
       </div>

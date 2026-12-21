@@ -194,7 +194,7 @@ describe("signed-in chart save hrefs", () => {
 
   it("signupWithNextHref stays on the marketing signup route", () => {
     expect(signupWithNextHref("/welcome?prefill=1")).toBe(
-      `${MARKETING_NAV_SIGNUP.href}?next=${encodeURIComponent("/welcome?prefill=1")}`,
+      `/signup?next=${encodeURIComponent("/welcome?prefill=1")}`,
     );
   });
 
@@ -215,7 +215,7 @@ describe("signed-in chart save hrefs", () => {
   it("QuickChartShell logged-out chrome reads marketing nav links", () => {
     assertRendersFromConfig(
       readWeb("components/quick-chart-shell.tsx"),
-      ["MARKETING_NAV_SIGNUP"],
+      ["MARKETING_NAV_GET_STARTED"],
       "quick-chart-shell leftover literal",
     );
     const chartLayout = readWeb("app/chart/layout.tsx");
@@ -288,7 +288,8 @@ describe("nav config still includes the non-Quick-Chart entries", () => {
       "Blog",
       "Glossary",
     ]);
-    expect(MARKETING_NAV_ACTIONS.map((l) => l.href)).toEqual(["/login", "/signup"]);
+    expect(MARKETING_NAV_ACTIONS.map((l) => l.href)).toEqual(["/login", "/pricing"]);
+    expect(MARKETING_NAV_ACTIONS.map((l) => l.label)).toEqual(["Log in", "Get started"]);
   });
 
   it("keeps app labels and the Account action", () => {
@@ -428,7 +429,7 @@ describe("CTA hrefs resolve to App Router pages", () => {
       ["HERO_HOW_IT_WORKS"],
       "hero leftover literal",
     );
-    assertRendersFromConfig(readWeb("components/marketing/close-section.tsx"), ["MARKETING_NAV_SIGNUP"], "close-section leftover literal");
+    assertRendersFromConfig(readWeb("components/marketing/close-section.tsx"), ["MARKETING_NAV_GET_STARTED"], "close-section leftover literal");
     assertRendersFromConfig(
       readWeb("components/marketing/for-work-sections.tsx"),
       ["FOR_WORK_CHART_CTA", "MARKETING_NAV_SIGNUP", "MARKETING_NAV_BRAND_HREF"],
@@ -436,7 +437,7 @@ describe("CTA hrefs resolve to App Router pages", () => {
     );
     assertRendersFromConfig(
       readWeb("components/marketing/pricing-section.tsx"),
-      ["MARKETING_NAV_SIGNUP", "PRICING_FREE_CHART_CTA"],
+      ["PRICING_SUBSCRIBE_CTA", "PRICING_FREE_CHART_CTA"],
       "pricing-section leftover literal",
     );
     assertRendersFromConfig(readWeb("components/marketing/feature-teasers.tsx"), ["FEATURE_TEASER_LINKS"], "feature-teasers leftover literal");

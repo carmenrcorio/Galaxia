@@ -30,7 +30,7 @@ describe("blog CTA routing", () => {
   });
 
   it("routes offers by post type", () => {
-    expect(postCtaHref("nobody-has-your-grandmother")).toBe("/generations");
+    expect(postCtaHref("nobody-has-your-grandmother")).toBe("/pricing");
     expect(postCtaHref("reading-chart-of-someone-who-died")).toBe("/chart");
     expect(postCtaHref("synastry-chart-meaning")).toBe("/chart/compare");
     expect(postCtaHref("synastry-aspects-explained")).toBe("/chart/compare");
@@ -43,7 +43,7 @@ describe("blog CTA routing", () => {
   it("keeps timely and sensitive closing copy with matching hrefs", () => {
     expect(closingCtaForSlug("synastry-chart-meaning").href).toBe("/chart/compare");
     expect(closingCtaForSlug("sun-sign-not-personality", "debunked").href).toBe("/chart");
-    expect(closingCtaForSlug("nobody-has-your-grandmother").href).toBe("/generations");
+    expect(closingCtaForSlug("nobody-has-your-grandmother").href).toBe("/pricing");
 
     expect(closingCtaForSlug("venus-retrograde-2026-relationships").body).toContain("Scorpio and Libra");
     expect(closingCtaForSlug("mercury-retrograde-relationships-2026").body).toContain("Mercury");
@@ -68,7 +68,7 @@ describe("blog CTA routing", () => {
   it("intro CTAs describe what happens next", () => {
     expect(introCtaForSlug("sun-sign-not-personality", "debunked").button).toContain("60 seconds");
     expect(introCtaForSlug("synastry-chart-meaning", "guides").href).toBe("/chart/compare");
-    expect(introCtaForSlug("nobody-has-your-grandmother", "guides").href).toBe("/generations");
+    expect(introCtaForSlug("nobody-has-your-grandmother", "guides").href).toBe("/pricing");
   });
 
   it("skips the mid newsletter for three sensitive slugs only", () => {

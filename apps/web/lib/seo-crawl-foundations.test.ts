@@ -119,7 +119,7 @@ describe("/chart and /chart/compare stay client components with their page UI un
     const chartLayout = readRoute("apps/web/app/chart/layout.tsx");
     expect(chartLayout).toContain("MarketingNavShell");
     expect(chartLayout).toContain("{children}");
-    expect(readRoute("apps/web/app/chart/compare/layout.tsx")).toMatch(/return children;/);
+    expect(readRoute("apps/web/app/chart/compare/layout.tsx")).toContain("WebPageJsonLd");
   });
 
   it("/chart page stays a server component and never reads cookies or session", () => {

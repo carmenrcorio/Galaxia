@@ -7,6 +7,8 @@ const nextConfig = {
   // Do not add a root Vercel config file.
   async redirects() {
     return [
+      // Retired marketing path (external links still hit /how-it-works).
+      { source: "/how-it-works", destination: "/why-galaxia", permanent: true },
       { source: "/quick-chart", destination: "/chart", permanent: true },
       { source: "/app/quick-chart", destination: "/chart", permanent: true },
       { source: "/account/subscription", destination: "/app/settings", permanent: true },

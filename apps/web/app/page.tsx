@@ -11,6 +11,7 @@ import { MarketingNavShell } from "../components/marketing/marketing-nav-shell";
 import { RevealObserver } from "../components/marketing/reveal-observer";
 import { SiteFooter } from "../components/marketing/site-footer";
 import { HOMEPAGE_DESCRIPTION, HOMEPAGE_TITLE } from "../lib/homepage-seo";
+import { HOMEPAGE_FAQ_JSON_LD } from "../lib/homepage-faq-json-ld";
 import { SOFTWARE_APPLICATION_JSON_LD } from "../lib/homepage-software-application-json-ld";
 
 const TITLE = HOMEPAGE_TITLE;
@@ -71,7 +72,7 @@ export const metadata: Metadata = {
 export default function HomePage() {
   return (
     <div style={{ position: "relative", minHeight: "100vh" }}>
-      <JsonLd data={SOFTWARE_APPLICATION_JSON_LD} />
+      <JsonLd data={[SOFTWARE_APPLICATION_JSON_LD, HOMEPAGE_FAQ_JSON_LD]} />
       <CosmicBackground />
       <RevealObserver />
       <HashRedirect />

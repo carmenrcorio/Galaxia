@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { publicEnv } from "../../lib/env";
+import { WebPageJsonLd } from "../../components/marketing/webpage-json-ld";
 import { WaitlistForm } from "../../components/waitlist-form";
 
 const TITLE = "Download Galaxia";
@@ -33,6 +34,8 @@ export default function DownloadPage() {
   const hasAnyLink = Boolean(iosLink || androidLink);
 
   return (
+    <>
+      <WebPageJsonLd path="/download" name={TITLE} description={DESCRIPTION} />
     <main className="container" style={{ paddingTop: 56, paddingBottom: 56, maxWidth: 920 }}>
       <h1 className="auth-title">Download Galaxia</h1>
             <p className="muted">
@@ -80,5 +83,6 @@ export default function DownloadPage() {
         </Link>
       </div>
     </main>
+    </>
   );
 }

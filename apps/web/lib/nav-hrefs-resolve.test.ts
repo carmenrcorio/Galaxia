@@ -224,6 +224,12 @@ describe("signed-in chart save hrefs", () => {
 });
 
 describe("retired Quick Chart paths redirect in next.config", () => {
+  it("permanently sends /how-it-works to /why-galaxia", () => {
+    const src = readFileSync(join(WEB_ROOT, "next.config.mjs"), "utf8");
+    expect(src).toMatch(/source:\s*["']\/how-it-works["']/);
+    expect(src).toMatch(/destination:\s*["']\/why-galaxia["']/);
+    expect(src).toMatch(/permanent:\s*true/);
+  });
   it("permanently sends /quick-chart and /app/quick-chart to /chart", () => {
     const src = readFileSync(join(WEB_ROOT, "next.config.mjs"), "utf8");
     expect(src).toMatch(/source:\s*["']\/quick-chart["']/);

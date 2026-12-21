@@ -51,6 +51,7 @@ const INDEXABLE_STATIC_PAGES: Array<{
     structuredDataFile: "apps/web/app/chart/page.tsx",
   },
   { route: "/chart/compare", file: "apps/web/app/chart/compare/layout.tsx", expectsStructuredData: true },
+  { route: "/sign-pairs", file: "apps/web/app/sign-pairs/page.tsx", expectsStructuredData: true },
 ];
 
 const META_DESCRIPTION_MAX = 320;
@@ -159,6 +160,13 @@ describe("auth pages excluded from organic index", () => {
 });
 
 describe("sign-pair and blog post templates", () => {
+  it("sign-pairs hub is indexable and not noindex", () => {
+    const hub = readRoute("apps/web/app/sign-pairs/page.tsx");
+    expect(hub).not.toMatch(/robots:\s*\{[^}]*index:\s*false/);
+    const sitemap = readRoute("apps/web/app/sitemap.ts");
+    expect(sitemap).toMatch(/["']\/sign-pairs["']/);
+  });
+
   it("pair pages emit canonical, description, and Article JSON-LD", () => {
     const pair = readRoute("apps/web/app/sign-pairs/[pair]/page.tsx");
     expect(pair).toContain("alternates: { canonical: path }");

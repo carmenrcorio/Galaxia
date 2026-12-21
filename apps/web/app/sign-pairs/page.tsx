@@ -2,9 +2,12 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { CosmicBackground } from "../../components/cosmic-background";
 import { MarketingNavShell } from "../../components/marketing/marketing-nav-shell";
+import { RelatedLinks } from "../../components/marketing/related-links";
 import { RevealObserver } from "../../components/marketing/reveal-observer";
 import { SectionPageIntro } from "../../components/marketing/section-page-intro";
 import { SiteFooter } from "../../components/marketing/site-footer";
+import { WebPageJsonLd } from "../../components/marketing/webpage-json-ld";
+import { signPairHubIndexLinks } from "../../lib/sign-pairs/hub-pair-links";
 import { SignPairsExplorerHost } from "./sign-pairs-explorer-host";
 
 const PATH = "/sign-pairs";
@@ -19,7 +22,6 @@ export const metadata: Metadata = {
   title: TITLE,
   description: DESCRIPTION,
   alternates: { canonical: PATH },
-  robots: { index: false, follow: true },
   openGraph: {
     title: TITLE,
     description: DESCRIPTION,
@@ -51,8 +53,11 @@ export const metadata: Metadata = {
 };
 
 export default function SignPairsPage() {
+  const pairIndexLinks = signPairHubIndexLinks();
+
   return (
     <div style={{ position: "relative", minHeight: "100vh" }}>
+      <WebPageJsonLd path={PATH} name={TITLE} description={DESCRIPTION} />
       <CosmicBackground />
       <RevealObserver />
       <MarketingNavShell />
@@ -65,6 +70,7 @@ export default function SignPairsPage() {
           <Suspense fallback={<div className="sign-pairs-explorer sign-pairs-explorer--fallback" aria-hidden="true" />}>
             <SignPairsExplorerHost />
           </Suspense>
+          <RelatedLinks heading="All sign pairs" links={pairIndexLinks} bare />
         </div>
       </main>
       <SiteFooter />

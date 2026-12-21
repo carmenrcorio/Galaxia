@@ -60,7 +60,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     "/terms",
     "/download",
     "/chart",
-    "/chart/compare"
+    "/chart/compare",
+    "/sign-pairs",
   ];
 
   const posts = await getPublishedPosts();

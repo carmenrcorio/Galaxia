@@ -17,10 +17,10 @@ function read(path: string): string {
 }
 
 describe("sign-pairs routes and sitemap wiring", () => {
-  it("does not list /sign-pairs on the sitemap", () => {
+  it("lists the /sign-pairs hub and individual pair paths on the sitemap", () => {
     const sitemap = read("apps/web/app/sitemap.ts");
     expect(sitemap).toContain("signPairSitemapPaths");
-    expect(sitemap).not.toMatch(/["']\/sign-pairs["']/);
+    expect(sitemap).toMatch(/["']\/sign-pairs["']/);
   });
 
   it("generates static params from approved pairs only", () => {
@@ -48,6 +48,13 @@ describe("sign-pairs routes and sitemap wiring", () => {
     expect(LEARN_HUB_LINKS.some((l) => l.href === "/sign-pairs")).toBe(true);
     expect(FEATURE_TEASER_LINKS.some((l) => l.href === "/sign-pairs")).toBe(true);
     expect(RELATED_LINKS.chartCompare.some((l) => l.href === "/sign-pairs")).toBe(true);
+  });
+
+  it("hub page is indexable and links every pair page", () => {
+    const hub = read("apps/web/app/sign-pairs/page.tsx");
+    expect(hub).not.toMatch(/index:\s*false/);
+    expect(hub).toContain("signPairHubIndexLinks");
+    expect(hub).toContain("WebPageJsonLd");
   });
 
   it("has explorer and pair route files", () => {

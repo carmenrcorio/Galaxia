@@ -22,7 +22,13 @@ export function sitemapEntryForRoute(
   ) {
     return { changeFrequency: "monthly", priority: 0.85 };
   }
-  if (route.startsWith("/blog/") || route === "/learn" || route === "/methodology" || route === "/glossary") {
+  if (
+    route.startsWith("/blog/") ||
+    route === "/learn" ||
+    route === "/methodology" ||
+    route === "/glossary" ||
+    route === "/sign-pairs"
+  ) {
     return { changeFrequency: "monthly", priority: 0.75 };
   }
   if (route === "/privacy" || route === "/terms") {

@@ -17,7 +17,8 @@ import { trialKindToEmailKind } from "../../../../lib/email-kinds";
 import { emailOpenPixelUrl, newEmailTrackingId, recordEmailSend } from "../../../../lib/email-tracking";
 
 /**
- * Daily trial-email cron. Evaluates every trialing user and sends whichever
+ * Daily trial-email cron. Evaluates every trialing user (grandfathered trials
+ * only — paid-first signups are canceled and never selected) and sends whichever
  * email is due, once (idempotent via the trial_emails table). Every number is a
  * real per-user count — nothing fabricated. Every row that enters the loop
  * increments exactly one of `sent` or `skipped.*`; the response fails

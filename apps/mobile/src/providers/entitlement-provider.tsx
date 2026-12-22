@@ -5,10 +5,9 @@ import { supabase } from "../lib/supabase";
 import { useAuth } from "./auth-provider";
 
 /**
- * Entitlement is the shared card-optional trial model (`packages/core`
- * `hasAccess`). There is one product. Access = comped | active | lifetime |
- * live trial. Billing status is set by signup (trial) and by the RevenueCat
- * webhook; `comped` is service-role only.
+ * Entitlement uses shared `packages/core` `hasAccess`. Access = comped | active
+ * | lifetime | live trial (grandfathered). New signups are paid-first; the
+ * RevenueCat webhook sets active billing; `comped` is service-role only.
  *
  * Feature gates belong on `hasAccess` (the authed route lockout already
  * sends anyone without access to `/subscribe`). There is no people cap and
@@ -47,7 +46,7 @@ export function EntitlementProvider({ children }: PropsWithChildren) {
       .select("subscription_status, trial_ends_at, comped")
       .eq("id", userId)
       .maybeSingle();
-    setStatus(((profile?.subscription_status as SubscriptionStatus) ?? "trialing"));
+    setStatus(((profile?.subscription_status as SubscriptionStatus) ?? "canceled"));
     setTrialEndsAt((profile?.trial_ends_at as string | null) ?? null);
     setComped(profile?.comped === true);
     setLoadedForUserId(userId);
@@ -55,14 +54,14 @@ export function EntitlementProvider({ children }: PropsWithChildren) {
 
   useEffect(() => {
     if (!session?.user.id) {
-      setStatus("trialing");
+      setStatus("canceled");
       setTrialEndsAt(null);
       setComped(false);
       setLoadedForUserId(null);
       return;
     }
-    // Invalidate immediately so gates wait — do not use stale defaults
-    // (trialing + null end → hasAccess false) for a newly arrived session.
+    // Invalidate immediately so gates wait — do not use stale defaults for a
+    // newly arrived session.
     setLoadedForUserId(null);
     void refresh();
   }, [session?.user.id]);

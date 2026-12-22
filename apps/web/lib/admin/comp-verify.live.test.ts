@@ -76,8 +76,8 @@ describe("VERIFY (live): transitionComp writes ONLY comped, refuses self/no-op, 
     if (actorErr || !actor?.user) throw new Error(`create actor user failed: ${actorErr?.message}`);
     actorId = actor.user.id;
 
-    // The `handle_new_user` trigger seeds the profile row on auth.users
-    // insert (trialing, trial_ends_at = now + 14 days). Force it to the
+    // The `handle_new_user` trigger seeds the profile row on auth.users insert
+    // (paid-first: canceled, trial_ends_at null). Force it to the
     // real stale-trialing shape a founder/comp account actually has
     // (Phase 0 dump §2) so the revoke -> hasAccess=false assertion below
     // is a genuine proof, not an artifact of a fresh trial window.

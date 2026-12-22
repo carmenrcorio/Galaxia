@@ -1,8 +1,9 @@
 /**
- * Subscription / entitlement model (card-optional 14-day trial + durable comp).
- * The single source of truth for "can this user use the product right now".
- * Shared by apps/web middleware, apps/mobile route guard, and the vela-chat
- * edge function — one rule, one module. Do not copy this logic inline.
+ * Subscription / entitlement model (optional trial for grandfathered accounts,
+ * paid-first signup otherwise + durable comp). The single source of truth for
+ * "can this user use the product right now". Shared by apps/web middleware,
+ * apps/mobile route guard, and the vela-chat edge function — one rule, one
+ * module. Do not copy this logic inline.
  */
 
 export type SubscriptionStatus = "trialing" | "active" | "past_due" | "canceled" | "lifetime";
@@ -32,14 +33,14 @@ export interface ProfileEntitlementRow {
  * hasAccess = comped || active || lifetime || (trialing && trial_ends_at > now)
  * Comp is checked first and is independent of billing state — a canceled or
  * expired profile stays entitled when `comped` is true.
- * Missing/unknown status is treated as trialing (a just-created account whose
- * profile row/trigger is still settling); a trialing status with no end date
- * has no access under the strict rule. Callers that cannot load a profile at
- * all should decide their own fail-open/closed posture.
+ * Missing/unknown status fails closed (paid-first default). A trialing status
+ * with no end date has no access under the strict rule. Middleware allows a
+ * short grace when the profile row has not landed yet; callers that cannot
+ * load a profile at all choose their own fail-open/closed posture.
  */
 export function hasAccess(entitlement: Entitlement | null | undefined, now: Date = new Date()): boolean {
   if (entitlement?.comped === true) return true;
-  const status = entitlement?.status ?? "trialing";
+  const status = entitlement?.status ?? "canceled";
   if (status === "active" || status === "lifetime") return true;
   if (status === "trialing") {
     const raw = entitlement?.trialEndsAt;

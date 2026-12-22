@@ -92,6 +92,16 @@ export function deriveHeaderCopy(subscriptionStatus: string | null, trialEndsAt:
     };
   }
 
+  if (subscriptionStatus === "canceled" && !trialEndsAt) {
+    // Paid-first signup: never received an automatic trial.
+    return {
+      eyebrow: null,
+      headline: "Keep your galaxy.",
+      body: "Subscribe to map your people, save charts, and talk with Vela. Everything you add stays yours.",
+      showCheckout: true,
+    };
+  }
+
   if (subscriptionStatus === "canceled" || subscriptionStatus === "past_due") {
     // They were a subscriber; this isn't a trial ending, it's a lapsed
     // subscription. Same underlying promise (nothing was deleted), different

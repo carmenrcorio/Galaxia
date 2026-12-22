@@ -94,9 +94,10 @@ export async function middleware(request: NextRequest) {
     return NextResponse.redirect(url);
   }
 
-  // Entitlement gate: /app/* and /welcome require an active/lifetime plan or a
-  // live trial. /account and /subscribe stay reachable when the trial ends, so
-  // the user can always export their data or subscribe. Data is never deleted.
+  // Entitlement gate: /app/* and /welcome require active, lifetime, comp, or a
+  // live trial (grandfathered accounts). New signups are paid-first (no auto
+  // trial). /account and /subscribe stay reachable without access so data can
+  // always be exported or a plan purchased. Data is never deleted.
   const accessGated = user && (path.startsWith("/app") || path === "/welcome");
   if (accessGated) {
     const { data: profile } = await supabase

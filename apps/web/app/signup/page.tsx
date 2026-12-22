@@ -3,9 +3,9 @@ import { MarketingNavShell } from "../../components/marketing/marketing-nav-shel
 import { SignupForm } from "../../components/signup-form";
 import { authReturnPath } from "../../lib/safe-next-path";
 
-const TITLE = "Start free with Galaxia";
+const TITLE = "Create your Galaxia account";
 const DESCRIPTION =
-  "Create your Galaxia account with your name, email, and a password. No credit card. You add birth details after you sign in.";
+  "Sign up with your name, email, and a password. Subscribe to unlock your galaxy, charts, and Vela on the web.";
 
 export const metadata: Metadata = {
   title: TITLE,

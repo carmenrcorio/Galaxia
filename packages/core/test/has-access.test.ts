@@ -37,4 +37,9 @@ describe("hasAccess", () => {
     expect(hasAccess({ status: "canceled", comped: null }, NOW)).toBe(false);
     expect(hasAccess({ status: "canceled", comped: false }, NOW)).toBe(false);
   });
+
+  it("denies access when status is missing (paid-first default)", () => {
+    expect(hasAccess({ trialEndsAt: FUTURE, comped: false }, NOW)).toBe(false);
+    expect(hasAccess({}, NOW)).toBe(false);
+  });
 });

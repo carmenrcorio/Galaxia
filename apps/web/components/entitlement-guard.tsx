@@ -8,9 +8,9 @@ import { createSupabaseBrowserClient } from "../lib/supabase/client";
 const REFRESH_MS = 60_000;
 
 /**
- * Client belt for /app: redirects to /subscribe when entitlement drops
- * (trial end mid-session). Middleware runs on navigation; this closes the
- * open-tab + direct Supabase window.
+ * Client belt for /app: redirects to /subscribe when entitlement drops (trial
+ * end, lapse, or paid-first account without a plan). Middleware runs on
+ * navigation; this closes the open-tab + direct Supabase window.
  */
 export function EntitlementGuard() {
   const router = useRouter();

@@ -89,7 +89,8 @@ jobs:
             echo "=== Deploying ${slug} ==="
             if ! supabase functions deploy "${slug}" \
               --project-ref "${PROJECT_REF}" \
-              --no-verify-jwt; then
+              --no-verify-jwt \
+              --yes; then
               echo "::error::supabase functions deploy ${slug} FAILED"
               FAILED=1
             fi

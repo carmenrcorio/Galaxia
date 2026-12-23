@@ -109,10 +109,45 @@ export function normalizeLedger(raw) {
     }
     const r = /** @type {Record<string, unknown>} */ (row);
     const version = String(r.version ?? "");
-    const name = String(r.name ?? "");
-    if (!name) throw new Error(`Ledger row ${i} has no name`);
+    const name = String(r.name ?? "").trim();
+    // Null/empty names happen when apply_migration omitted name (e.g.
+    // 20260914023000 ↔ people_notes_messages_indexes). Resolved in
+    // resolveVersionOnlyLedgerRows before diffing.
     return { version, name };
   });
+}
+
+/**
+ * Production row with no name but a matching committed filename prefix is the
+ * same migration identity (ENGINEERING.md §16).
+ *
+ * @param {{ filename: string, version: string, name: string }[]} local
+ * @param {{ version: string, name: string }[]} ledger
+ * @returns {{ ledger: { version: string, name: string }[], unresolved: { version: string }[] }}
+ */
+export function resolveVersionOnlyLedgerRows(local, ledger) {
+  /** @type {Map<string, { filename: string, version: string, name: string }>} */
+  const localByVersion = new Map();
+  for (const f of local) {
+    if (!localByVersion.has(f.version)) localByVersion.set(f.version, f);
+  }
+  /** @type {{ version: string, name: string }[]} */
+  const resolved = [];
+  /** @type {{ version: string }[]} */
+  const unresolved = [];
+  for (const row of ledger) {
+    if (row.name) {
+      resolved.push(row);
+      continue;
+    }
+    const file = localByVersion.get(row.version);
+    if (file) {
+      resolved.push({ version: row.version, name: file.name });
+    } else {
+      unresolved.push({ version: row.version });
+    }
+  }
+  return { ledger: resolved, unresolved };
 }
 
 /**
@@ -417,7 +452,18 @@ async function main() {
   }
 
   info(`Production ledger entries: ${ledger.length}`);
-  const diff = diffMigrationLedger(local.files, ledger);
+  const { ledger: resolvedLedger, unresolved } = resolveVersionOnlyLedgerRows(
+    local.files,
+    ledger
+  );
+  if (unresolved.length) {
+    const versions = unresolved.map((r) => r.version).join(", ");
+    fail(
+      `Production ledger row(s) with no name and no local file at the same version timestamp: ${versions}`
+    );
+    return;
+  }
+  const diff = diffMigrationLedger(local.files, resolvedLedger);
   const failed = reportDiff(diff, local.malformed);
 
   if (failed || process.exitCode) {

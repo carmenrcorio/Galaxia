@@ -1,0 +1,16 @@
+-- DOCUMENTATION ONLY. This file records a production ledger row.
+-- It is not a functional change. Do not re-apply this name.
+--
+-- Production (eigfvribtntbxyjutsma) already has:
+--   supabase_migrations.schema_migrations
+--     version = 20260930201023
+--     name    = security_phase_1_fixes_account_purge
+--
+-- Phase 1 security work shipped in PR #391 as two MCP apply_migration calls
+-- (rate limits / waitlist RLS first, then purge_user_account RPC hardening).
+-- The committed file 20260930210000_security_phase_1_fixes.sql contains the
+-- full SQL including purge_user_account + disabled purge_own_account_data().
+-- Live functions already match that file; this ledger name has nothing left to run.
+--
+-- Do not delete the production ledger row. Deleting ledger rows fails Migration
+-- Ledger Parity and violates ENGINEERING.md §16.

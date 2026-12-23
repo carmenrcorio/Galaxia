@@ -7,6 +7,7 @@
  * and optionally uploads them to the public `blog-images` Storage bucket.
  *
  *   node scripts/dev/generate-blog-hero-images.mjs
+ *   node scripts/dev/generate-blog-hero-images.mjs --png
  *   node scripts/dev/generate-blog-hero-images.mjs --upload
  *
  * Fonts are the already-bundled Cormorant Garamond + DM Sans TTFs under
@@ -71,8 +72,25 @@ export const PUBLISHED_POSTS = [
   {
     slug: "compatibility-scores-wrong-question",
     title: "Why Compatibility Scores Are the Wrong Question"
+  },
+  {
+    slug: "fourth-house-synastry-overlays",
+    title: "4th House Synastry Overlays: Home, Roots and Comfort"
+  },
+  {
+    slug: "eighth-house-synastry-overlays",
+    title: "8th House Synastry Overlays: Vulnerability, Not Drama"
   }
 ];
+
+/** Local article heroes under apps/web/public/blog/<slug>/hero.png (1600×840). */
+export const LOCAL_PNG_HERO_SLUGS = [
+  "fourth-house-synastry-overlays",
+  "eighth-house-synastry-overlays"
+];
+
+export const LOCAL_PNG_WIDTH = 1600;
+export const LOCAL_PNG_HEIGHT = 840;
 
 export function publicHeroUrl(slug, origin) {
   const base =
@@ -276,6 +294,28 @@ export function writeHeroSvgs(outDir = OUT_DIR) {
   return written;
 }
 
+export async function writeHeroPngs(slugs = LOCAL_PNG_HERO_SLUGS) {
+  const sharp = (await import("sharp")).default;
+  const fonts = loadFonts();
+  const publicRoot = join(ROOT, "apps/web/public/blog");
+  const written = [];
+  for (const slug of slugs) {
+    const post = PUBLISHED_POSTS.find((p) => p.slug === slug);
+    if (!post) throw new Error(`unknown slug for PNG hero: ${slug}`);
+    const svg = buildHeroSvg(post, fonts);
+    const dir = join(publicRoot, slug);
+    mkdirSync(dir, { recursive: true });
+    const file = join(dir, "hero.png");
+    const png = await sharp(Buffer.from(svg))
+      .resize(LOCAL_PNG_WIDTH, LOCAL_PNG_HEIGHT)
+      .png()
+      .toBuffer();
+    writeFileSync(file, png);
+    written.push(file);
+  }
+  return written;
+}
+
 async function uploadHeroSvgs() {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL || process.env.SUPABASE_URL;
   const serviceRole = process.env.SUPABASE_SERVICE_ROLE_KEY;
@@ -304,6 +344,10 @@ const isMain = process.argv[1] && fileURLToPath(import.meta.url) === process.arg
 if (isMain) {
   const written = writeHeroSvgs();
   console.log(`wrote ${written.length} SVGs to ${OUT_DIR}`);
+  if (process.argv.includes("--png")) {
+    const pngs = await writeHeroPngs();
+    console.log(`wrote ${pngs.length} PNGs under apps/web/public/blog`);
+  }
   if (process.argv.includes("--upload")) {
     await uploadHeroSvgs();
   }

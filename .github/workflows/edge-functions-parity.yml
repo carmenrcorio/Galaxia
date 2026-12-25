@@ -1,10 +1,22 @@
 # Catch out-of-band edge drift (the #74 / v10 eleven-day gap).
-# Runs on every merge to main (no path filter) and on a daily cron.
-# Deploy stays in deploy-edge-functions.yml with a path filter.
+# Daily cron + workflow_dispatch, plus:
+# - push to main when deploy-edge-functions did NOT run (non-edge paths)
+# - after Deploy Edge Functions completes (avoids racing deploy on the same push)
+# Deploy + source parity-on-deploy stay in deploy-edge-functions.yml.
 name: Edge Functions Parity
 
 on:
   push:
+    branches: [main]
+    paths-ignore:
+      - "supabase/functions/**"
+      - "packages/core/src/has-access.ts"
+      - "supabase/config.toml"
+      - ".github/workflows/deploy-edge-functions.yml"
+      - "scripts/edge-function-parity.mjs"
+  workflow_run:
+    workflows: [Deploy Edge Functions]
+    types: [completed]
     branches: [main]
   schedule:
     # Daily — drift between merges is the failure mode this exists to catch.
@@ -18,6 +30,10 @@ concurrency:
 jobs:
   parity:
     runs-on: ubuntu-latest
+    # workflow_run fires on deploy failure too; parity only makes sense after green deploy.
+    if: >
+      github.event_name != 'workflow_run' ||
+      github.event.workflow_run.conclusion == 'success'
     permissions:
       contents: read
     env:

@@ -80,13 +80,23 @@ export const PUBLISHED_POSTS = [
   {
     slug: "eighth-house-synastry-overlays",
     title: "8th House Synastry Overlays: Vulnerability, Not Drama"
+  },
+  {
+    slug: "mercury-synastry",
+    title: "Mercury Synastry: When One Debates and One Shuts Down"
+  },
+  {
+    slug: "mars-synastry-conflict",
+    title: "Mars Synastry: How You Fight and How to De-escalate"
   }
 ];
 
 /** Local article heroes under apps/web/public/blog/<slug>/hero.png (1600×840). */
 export const LOCAL_PNG_HERO_SLUGS = [
   "fourth-house-synastry-overlays",
-  "eighth-house-synastry-overlays"
+  "eighth-house-synastry-overlays",
+  "mercury-synastry",
+  "mars-synastry-conflict"
 ];
 
 export const LOCAL_PNG_WIDTH = 1600;

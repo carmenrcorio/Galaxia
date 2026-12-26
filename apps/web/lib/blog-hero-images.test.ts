@@ -61,7 +61,7 @@ describe("blog hero SVG content tool", () => {
       expect(svg).not.toContain("\u2014");
     }
     const synastryHero = readFileSync(join(SVG_DIR, "synastry-aspects-explained.svg"), "utf8");
-    expect(synastryHero).toContain("7 Synastry Aspects That Reveal How Relationships Feel");
+    expect(synastryHero).toContain("Synastry Aspects Explained: 7 That Shape How You Connect");
     expect(synastryHero).not.toContain("Predict");
   });
 });

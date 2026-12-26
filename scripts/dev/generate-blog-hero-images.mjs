@@ -63,7 +63,7 @@ export const PUBLISHED_POSTS = [
   },
   {
     slug: "synastry-aspects-explained",
-    title: "7 Synastry Aspects That Reveal How Relationships Feel"
+    title: "Synastry Aspects Explained: 7 That Shape How You Connect"
   },
   {
     slug: "reading-chart-of-someone-who-died",

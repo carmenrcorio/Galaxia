@@ -9,7 +9,7 @@ Images served from this folder power blog heroes, inline figures, and index card
 - **Weight:** Under 250 KB per file after compression.
 - **Alt text:** Descriptive, stored in `posts.hero_image_alt` or the inline image `alt` field. Decorative heroes still need a plain-language alt in the database.
 - **Credit:** Required when the license or photographer asks for it. Store in `hero_image_credit` or inline `credit`.
-- **Naming:** `public/blog/{slug}/{name}.webp` (example: `public/blog/synastry-chart-meaning/hero.webp`, `public/blog/synastry-chart-meaning/inline-aurora.webp`).
+- **Naming:** `public/blog/{slug}/{name}.webp` (example: `public/blog/synastry-chart-meaning/hero.webp`, `public/blog/synastry-chart-meaning/inline-aurora.webp`). Evergreen batch heroes may use `hero.png` (1600×840) from `scripts/dev/generate-blog-hero-images.mjs --png` (title-on-navy style).
 - **No hotlinking:** Do not reference third-party URLs in post bodies or image fields. Copy files here (or into the Supabase `blog-images` bucket via admin upload) instead.
 
 ## Do not

@@ -19,7 +19,9 @@ const SVG_TOOL_SLUGS = [
   "reading-chart-of-someone-who-died",
   "compatibility-scores-wrong-question",
   "fourth-house-synastry-overlays",
-  "eighth-house-synastry-overlays"
+  "eighth-house-synastry-overlays",
+  "mercury-synastry",
+  "mars-synastry-conflict"
 ] as const;
 
 /** Posts that use the public blog-images Storage bucket (remote SVG heroes). */

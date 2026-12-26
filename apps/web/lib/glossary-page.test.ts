@@ -121,7 +121,7 @@ describe("glossary term list", () => {
     for (const item of GLOSSARY_TERMS) {
       if (item.readMore?.slug === "synastry-aspects-explained") {
         expect(item.readMore.title).toBe(
-          "7 Synastry Aspects That Reveal How Relationships Feel",
+          "Synastry Aspects Explained: 7 That Shape How You Connect",
         );
         expect(item.readMore.title).not.toMatch(/predict/i);
       }

@@ -88,6 +88,14 @@ export const PUBLISHED_POSTS = [
   {
     slug: "mars-synastry-conflict",
     title: "Mars Synastry: How You Fight and How to De-escalate"
+  },
+  {
+    slug: "chiron-synastry",
+    title: "Chiron Synastry: When a Partner Touches an Old Tender Spot"
+  },
+  {
+    slug: "compatibility-score-math-95-percent-match",
+    title: "Astrology Compatibility Score Accuracy: 95% Match Math"
   }
 ];
 
@@ -96,7 +104,9 @@ export const LOCAL_PNG_HERO_SLUGS = [
   "fourth-house-synastry-overlays",
   "eighth-house-synastry-overlays",
   "mercury-synastry",
-  "mars-synastry-conflict"
+  "mars-synastry-conflict",
+  "chiron-synastry",
+  "compatibility-score-math-95-percent-match"
 ];
 
 export const LOCAL_PNG_WIDTH = 1600;

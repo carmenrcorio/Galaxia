@@ -13,7 +13,7 @@ const BLOG_SRC = readFileSync(join(__dirname, "blog.ts"), "utf8");
 const PUBLISHED = [
   {
     slug: "chiron-synastry",
-    publishedAt: "2026-01-06 12:00:00+00",
+    publishedAt: "2027-01-06 12:00:00+00",
     related: ["fourth-house-synastry-overlays", "reading-chart-of-someone-who-died"],
     bodyLinks: [
       "/chart/compare",
@@ -23,7 +23,7 @@ const PUBLISHED = [
   },
   {
     slug: "compatibility-score-math-95-percent-match",
-    publishedAt: "2026-01-08 12:00:00+00",
+    publishedAt: "2027-01-08 12:00:00+00",
     related: ["compatibility-scores-wrong-question", "synastry-chart-meaning"],
     bodyLinks: ["/chart/compare"]
   }

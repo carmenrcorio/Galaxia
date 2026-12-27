@@ -8,7 +8,7 @@ begin;
 update public.posts
 set
   status = 'published',
-  published_at = timestamptz '2026-01-06 12:00:00+00',
+  published_at = timestamptz '2027-01-06 12:00:00+00',
   related_slugs = array[
     'synastry-aspects-explained',
     'fourth-house-synastry-overlays',
@@ -59,7 +59,7 @@ where slug = 'chiron-synastry'
 update public.posts
 set
   status = 'published',
-  published_at = timestamptz '2026-01-08 12:00:00+00',
+  published_at = timestamptz '2027-01-08 12:00:00+00',
   related_slugs = array[
     'compatibility-scores-wrong-question',
     'synastry-aspects-explained',
